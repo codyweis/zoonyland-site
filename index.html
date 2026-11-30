@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zoonyland: a zoo where the animals are alive</title>
+  <meta name="description" content="Zoonyland is a zoo game for PC. Build anything for over 500 real species that graze, hunt, flee, herd and come to the glass, from neon tetras to T. rex.">
+  <link rel="canonical" href="https://zoonyland.com/">
+  <meta name="theme-color" content="#3fa866">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Zoonyland">
+  <meta property="og:title" content="Zoonyland: a zoo where the animals are alive">
+  <meta property="og:description" content="Build anything for over 500 real species, from neon tetras to T. rex. A zoo game for PC, coming to Steam.">
+  <meta property="og:url" content="https://zoonyland.com/">
+  <meta property="og:image" content="https://zoonyland.com/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preload" as="image" href="img/aviary.webp">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav" id="top">
+    <div class="nav__inner">
+      <a class="brand" href="#top" aria-label="Zoonyland, back to top">
+        <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#paw-badge"/></svg>
+        <span class="brand__name">Zoonyland</span>
+      </a>
+      <nav class="nav__links" aria-label="Sections">
+        <a href="#animals">Animals</a>
+        <a href="#build">Build</a>
+        <a href="#exhibits">Exhibits</a>
+        <a href="#refuge">Refuge</a>
+        <a href="#pictures">Pictures</a>
+      </nav>
+      <a class="pill pill--steam" href="#steam">Coming to Steam</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <svg class="hero__clouds" viewBox="0 0 1440 320" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <g fill="#fff" stroke="#3b2f2a" stroke-width="4" stroke-linejoin="round">
+          <path class="cloud cloud--a" d="M60 150c-6-34 34-52 58-32 10-34 66-38 78-2 30-14 62 8 56 38 0 0-198 0-192-4z"/>
+          <path class="cloud cloud--b" d="M1120 110c-8-30 30-48 54-30 12-40 80-42 92 0 34-16 70 10 62 40-48 4-204 4-208-10z"/>
+          <path class="cloud cloud--c" d="M700 70c-4-22 22-34 40-22 8-26 52-28 60 0 22-10 46 6 42 28-34 2-140 2-142-6z"/>
+        </g>
+      </svg>
+      <svg class="hero__hills" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <path d="M0 110c160-60 300-70 460-40s300 40 460-10 340-60 520-10v160H0z" fill="#a9d98a"/>
+        <g stroke="#3b2f2a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+          <g transform="translate(110 40) scale(1)"><path d="M0 70 4 20M4 20-14 0M4 20 20 4" fill="none" stroke-width="6"/><path d="M-46 4c4-18 26-24 40-18 10-14 40-14 50 0 18-6 40 2 38 18-20 8-110 8-128 0z" fill="#5cae4a"/></g>
+          <g transform="translate(1290 20) scale(1.25)"><path d="M0 70 4 20M4 20-14 0M4 20 20 4" fill="none" stroke-width="5"/><path d="M-46 4c4-18 26-24 40-18 10-14 40-14 50 0 18-6 40 2 38 18-20 8-110 8-128 0z" fill="#5cae4a"/></g>
+          <g transform="translate(1010 62) scale(0.7)"><path d="M0 70 4 20M4 20-14 0M4 20 20 4" fill="none" stroke-width="7"/><path d="M-46 4c4-18 26-24 40-18 10-14 40-14 50 0 18-6 40 2 38 18-20 8-110 8-128 0z" fill="#5cae4a"/></g>
+          <g transform="translate(640 78) scale(0.55)"><path d="M0 70 4 20M4 20-14 0M4 20 20 4" fill="none" stroke-width="8"/><path d="M-46 4c4-18 26-24 40-18 10-14 40-14 50 0 18-6 40 2 38 18-20 8-110 8-128 0z" fill="#5cae4a"/></g>
+        </g>
+        <path d="M0 190c200-50 380-40 560-10s380 30 560-6 240-30 320-14v80H0z" fill="#6fbf55" stroke="#3b2f2a" stroke-width="4"/>
+      </svg>
+
+      <div class="hero__inner">
+        <div class="hero__text">
+          <p class="chip">A zoo game for PC &middot; in development</p>
+          <h1 class="wordmark" id="hero-title"><span class="wordmark__a">Zoony</span><span class="wordmark__b">land</span></h1>
+          <p class="hero__lead">A zoo where the animals are alive, from tetras to T.&nbsp;rex.</p>
+          <p class="hero__copy">Shape the land, draw habitats of any outline and fill them with over 500 real species that graze, hunt, flee, nap in the shade and wander over to the glass when your guests come by.</p>
+          <div class="hero__ctas">
+            <a class="btn btn--green" href="#pictures">See the zoo</a>
+            <a class="btn btn--cream" href="#animals">What's inside</a>
+          </div>
+        </div>
+        <figure class="hero__shot">
+          <div class="frame frame--tilt">
+            <img src="img/aviary.webp" width="1280" height="720" alt="Scarlet macaws flying over guests in a walk-in aviary, with savanna and acacia trees beyond the netting.">
+          </div>
+          <figcaption class="sticker sticker--tl">Macaws in a walk-in aviary</figcaption>
+          <span class="sticker sticker--br sticker--green" aria-hidden="true">500+ species</span>
+        </figure>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats" aria-label="Zoonyland in numbers">
+      <ul class="stats__list">
+        <li class="stat">
+          <span class="stat__icon stat__icon--green"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#paw"/></svg></span>
+          <span class="stat__num">500+</span>
+          <span class="stat__label">real species, from the neon tetra to Argentinosaurus</span>
+        </li>
+        <li class="stat">
+          <span class="stat__icon stat__icon--gold"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#bone"/></svg></span>
+          <span class="stat__num">25</span>
+          <span class="stat__label">dinosaurs, alongside mammoths and other lost giants</span>
+        </li>
+        <li class="stat">
+          <span class="stat__icon stat__icon--red"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#house"/></svg></span>
+          <span class="stat__num">4</span>
+          <span class="stat__label">building styles: rustic, pavilion, modern and lodge</span>
+        </li>
+        <li class="stat">
+          <span class="stat__icon stat__icon--blue"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#tree"/></svg></span>
+          <span class="stat__num">1</span>
+          <span class="stat__label">wildlife refuge on your own land, toured by jeep</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="features" aria-label="Features">
+      <article class="feature" id="animals">
+        <div class="feature__media">
+          <div class="frame frame--tilt-r"><img src="img/refuge.webp" width="1280" height="720" loading="lazy" alt="Zebras, giraffes and buffalo gathered at a waterhole on open savanna, with baobab and acacia trees."></div>
+        </div>
+        <div class="feature__text">
+          <p class="kicker kicker--green">Real animals, alive</p>
+          <h2>Every animal acts like itself</h2>
+          <p>Each one is a real species, with its scientific name, family, home region and conservation status. What it does follows rules you can learn: hunger decides who hunts, prey notices and runs, herds keep together, and the curious come over to the glass where guests are standing.</p>
+          <ul class="tags">
+            <li>Hunts and chases</li><li>Herds and prides</li><li>Breeding and young</li><li>Ageing</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="feature feature--flip" id="build">
+        <div class="feature__media">
+          <div class="frame frame--tilt"><img src="img/zoo-summer.webp" width="1280" height="720" loading="lazy" alt="A zoo on a green headland above the sea, with crowds of guests on a winding path and the building bar along the bottom of the screen."></div>
+        </div>
+        <div class="feature__text">
+          <p class="kicker kicker--red">Build anything</p>
+          <h2>No grid in your way</h2>
+          <p>Raise hills and dig lakes. Draw paths of any curve and width, and habitats of any outline. Put buildings together from a kit in four styles, then save the ones you love as blueprints to use again.</p>
+          <ul class="tags">
+            <li>Free-form land</li><li>Curved paths</li><li>Construction kit</li><li>Blueprints</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="feature" id="exhibits">
+        <div class="feature__media">
+          <div class="frame frame--tilt-r"><img src="img/tunnel.webp" width="1280" height="720" loading="lazy" alt="Guests inside a glass tunnel under a deep pool, with a hammerhead shark swimming overhead."></div>
+        </div>
+        <div class="feature__text">
+          <p class="kicker kicker--blue">Every kind of exhibit</p>
+          <h2>From ant farms to shark tunnels</h2>
+          <p>Habitats, walk-in aviaries and glasshouses. Deep pools with a tunnel your guests walk through. Tanks set into the walls of walk-in houses for reptiles, reef fish, frogs and a whole colony of ants. Living animals and prehistoric ones, side by side in one zoo.</p>
+          <ul class="tags">
+            <li>Aviaries</li><li>Glasshouses</li><li>Deep pools</li><li>Aquariums</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="feature feature--flip" id="refuge">
+        <div class="feature__media">
+          <div class="frame frame--tilt"><img src="img/station.webp" width="1280" height="720" loading="lazy" alt="Guests at a wooden viewing station looking out over savanna with acacia and baobab trees."></div>
+        </div>
+        <div class="feature__text">
+          <p class="kicker kicker--gold">The refuge</p>
+          <h2>A wild side to your zoo</h2>
+          <p>Set land aside for a managed reserve where predators claim ground and herds roam free. Choose where newcomers are let go, keep the balance, and send guests through it on a jeep ride.</p>
+          <ul class="tags">
+            <li>Jeep rides</li><li>Predator and prey</li><li>A record of every animal</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <!-- PILLARS -->
+    <section class="pillars" aria-labelledby="pillars-title">
+      <h2 class="section-title" id="pillars-title">Made to be lived in</h2>
+      <div class="pillars__grid">
+        <article class="card">
+          <span class="card__icon card__icon--green"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#leaf"/></svg></span>
+          <h3>Conservation is the long game</h3>
+          <p>Keep threatened animals well to earn the standing that opens the rarest species. Then send kinds bred in your zoo home to the wild.</p>
+        </article>
+        <article class="card">
+          <span class="card__icon card__icon--gold"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#star"/></svg></span>
+          <h3>Something to discover</h3>
+          <p>Rare colours bred true from carriers, real hybrids, prehistoric animals at the far ends of the Tree of Life, and three legends to find. Keep an eye on your pronghorn.</p>
+        </article>
+        <article class="card">
+          <span class="card__icon card__icon--red"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#heart"/></svg></span>
+          <h3>Cozy, not chores</h3>
+          <p>Needs are gentle, and common animals are always on sale at a fair price. When something is wrong the game says what, says how to fix it, and takes you there.</p>
+        </article>
+        <article class="card">
+          <span class="card__icon card__icon--blue"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#sun"/></svg></span>
+          <h3>Seasons and weather</h3>
+          <p>Thirty-day seasons turn the trees gold, then bare. Rain sends guests under cover, snow settles on the paths, and the lamps come on at dusk.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="gallery" id="pictures" aria-labelledby="pictures-title">
+      <div class="gallery__head">
+        <h2 class="section-title" id="pictures-title">Pictures from the zoo</h2>
+        <p class="gallery__note">Taken in the game as it is being made. It keeps getting better.</p>
+      </div>
+      <ul class="gallery__grid">
+        <li class="shot shot--wide"><button type="button" data-full="img/aviary.webp"><img src="img/aviary.webp" width="1280" height="720" loading="lazy" alt="Scarlet macaws over a walk-in aviary."></button><span>A walk-in aviary</span></li>
+        <li class="shot"><button type="button" data-full="img/refuge.webp"><img src="img/refuge.webp" width="1280" height="720" loading="lazy" alt="Herds at a waterhole in the refuge."></button><span>Herds at the waterhole</span></li>
+        <li class="shot"><button type="button" data-full="img/tunnel.webp"><img src="img/tunnel.webp" width="1280" height="720" loading="lazy" alt="A hammerhead above the tunnel."></button><span>Under the deep pool</span></li>
+        <li class="shot"><button type="button" data-full="img/zoo-dusk.webp"><img src="img/zoo-dusk.webp" width="1280" height="720" loading="lazy" alt="The zoo by the sea at dusk, lamps lit along the path."></button><span>Lamps on at dusk</span></li>
+        <li class="shot"><button type="button" data-full="img/glasshouse.webp"><img src="img/glasshouse.webp" width="1280" height="720" loading="lazy" alt="Guests walking among flowers inside a glasshouse."></button><span>Inside the glasshouse</span></li>
+        <li class="shot"><button type="button" data-full="img/boat.webp"><img src="img/boat.webp" width="1280" height="720" loading="lazy" alt="Boats on a lake ride beside the paths."></button><span>The boat ride</span></li>
+        <li class="shot"><button type="button" data-full="img/station.webp"><img src="img/station.webp" width="1280" height="720" loading="lazy" alt="Guests at the refuge's viewing station."></button><span>The refuge station</span></li>
+        <li class="shot"><button type="button" data-full="img/zoo-summer.webp"><img src="img/zoo-summer.webp" width="1280" height="720" loading="lazy" alt="Crowds on a winding path above the sea."></button><span>Summer crowds</span></li>
+        <li class="shot shot--wide shot--end"><button type="button" data-full="img/zoo-winter.webp"><img src="img/zoo-winter.webp" width="1280" height="720" loading="lazy" alt="The zoo under snow in winter."></button><span>Winter on the hill</span></li>
+      </ul>
+    </section>
+
+    <!-- STEAM CTA -->
+    <section class="steam" id="steam" aria-labelledby="steam-title">
+      <svg class="steam__hills" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 60c180-50 360-50 540-10s360 40 540 0 280-40 360-20V0H0z" fill="#fff8ea"/>
+        <path d="M0 60c180-50 360-50 540-10s360 40 540 0 280-40 360-20" fill="none" stroke="#3b2f2a" stroke-width="3" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <div class="steam__inner">
+        <svg class="steam__mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#paw-badge"/></svg>
+        <h2 id="steam-title">Coming to PC on Steam</h2>
+        <p>Zoonyland is being made now, for one full release. The store page, with wishlists, is on the way. Check back here.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <a class="brand brand--small" href="#top" aria-label="Zoonyland, back to top">
+        <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#paw-badge"/></svg>
+        <span class="brand__name">Zoonyland</span>
+      </a>
+      <p>&copy; <span data-year>2026</span> Zoonyland. All pictures are from the game in development.</p>
+    </div>
+  </footer>
+
+  <dialog class="lightbox" aria-label="Picture viewer">
+    <img alt="">
+    <p class="lightbox__caption"></p>
+    <button type="button" class="lightbox__btn lightbox__close" aria-label="Close">&times;</button>
+    <button type="button" class="lightbox__btn lightbox__prev" aria-label="Previous picture">&#8249;</button>
+    <button type="button" class="lightbox__btn lightbox__next" aria-label="Next picture">&#8250;</button>
+  </dialog>
+
+  <!-- Icon sprites -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="paw" viewBox="0 0 64 64">
+        <g fill="currentColor"><ellipse cx="32" cy="42" rx="14" ry="11"/><ellipse cx="15" cy="27" rx="6" ry="7.5"/><ellipse cx="25" cy="17" rx="6" ry="7.5"/><ellipse cx="39" cy="17" rx="6" ry="7.5"/><ellipse cx="49" cy="27" rx="6" ry="7.5"/></g>
+      </symbol>
+      <symbol id="paw-badge" viewBox="0 0 64 64">
+        <rect x="3" y="3" width="58" height="58" rx="16" fill="#3fa866" stroke="#3b2f2a" stroke-width="4"/>
+        <g fill="#fff8ea" stroke="#3b2f2a" stroke-width="2.5"><ellipse cx="32" cy="40" rx="11" ry="9"/><ellipse cx="18.5" cy="28" rx="4.8" ry="6"/><ellipse cx="26.5" cy="19.5" rx="4.8" ry="6"/><ellipse cx="37.5" cy="19.5" rx="4.8" ry="6"/><ellipse cx="45.5" cy="28" rx="4.8" ry="6"/></g>
+      </symbol>
+      <symbol id="bone" viewBox="0 0 64 64">
+        <path fill="currentColor" d="M17 10a7 7 0 0 0-6.6 9.3A7 7 0 1 0 19.7 28L36 44.3a7 7 0 1 0 8.7 9.3A7 7 0 1 0 54 44.3a7 7 0 0 0-9.3-.6L28.3 27.3A7 7 0 0 0 17 10z"/>
+      </symbol>
+      <symbol id="house" viewBox="0 0 64 64">
+        <path fill="currentColor" d="M32 8 6 30h7v24h14V40h10v14h14V30h7z"/>
+      </symbol>
+      <symbol id="tree" viewBox="0 0 64 64">
+        <path fill="currentColor" d="M8 22c2-8 12-11 18-8 4-6 16-6 20 0 8-3 17 1 16 8-6 4-48 4-54 0z"/><path d="M33 24 32 56M32 32 22 24M32 30l10-6" stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"/>
+      </symbol>
+      <symbol id="leaf" viewBox="0 0 64 64">
+        <path fill="currentColor" d="M54 8C28 8 10 20 10 40c0 5 1 9 4 13 3-10 10-19 22-26-9 8-14 16-17 28 4 2 8 3 13 3 18 0 26-20 22-50z"/>
+      </symbol>
+      <symbol id="star" viewBox="0 0 64 64">
+        <path fill="currentColor" d="m32 6 7.6 16.4L57 24.5 44 37l3.4 17.8L32 46l-15.4 8.8L20 37 7 24.5l17.4-2.1z"/>
+      </symbol>
+      <symbol id="heart" viewBox="0 0 64 64">
+        <path fill="currentColor" d="M32 55S8 40 8 23a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 17-24 32-24 32z"/>
+      </symbol>
+      <symbol id="sun" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="12" fill="currentColor"/><g stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M32 6v7M32 51v7M6 32h7M51 32h7M13.6 13.6l5 5M45.4 45.4l5 5M13.6 50.4l5-5M45.4 18.6l5-5"/></g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <script src="main.js" defer></script>
+</body>
+</html>
