@@ -5,8 +5,16 @@ with the custom domain in `CNAME`.
 
 - `index.html`, `styles.css`, `main.js`: the page. Colours and fonts follow the game's HUD
   (`hud.uss` in the game repo): ink `#3b2f2a`, cream `#fff8ea`, green `#3fa866`, Baloo 2 and Nunito.
-- `img/`: screenshots from the game in development, as WebP (`cwebp -q 80 -resize 1280 0`), and
-  `og.jpg`, the 1200x630 picture shown when the link is shared.
+- `img/`: screenshots from the game in development, as WebP (`cwebp -q 80 -resize 1280 0`), the clips'
+  posters, and `og.jpg`, the 1200x630 picture shown when the link is shared.
+- `media/`: five-second gameplay loops (H.264, 1280x720), recorded from the built game with
+  `-burst 180,0 -capturefps 30` plus a show flag (`-wildshow drink -showrun`, `-refugeshow ride -showrun`,
+  `-aviaryshow birds -aviaryfly 1 -aviarywatch scarlet_macaw:7:12`, `-poolshow reef -aviarywatch
+  scalloped_hammerhead:6:8`, `-shoalshow tank`, ...). The first second is cross-faded over the end so each loops
+  without a jump. Videos load only when near the screen and play only while visible.
+- Motion: GSAP 3.12.5 and ScrollTrigger from cdnjs. The page is complete without them; with
+  `prefers-reduced-motion` nothing moves and videos stay on their posters.
+- The prehistoric section shows a placeholder until there is footage of the dinosaurs.
 - `404.html`: shown for any missing page; it uses root paths (`/styles.css`) because it is served at any URL.
 
 To preview: `python3 -m http.server 8765` here, then open http://localhost:8765.

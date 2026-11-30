@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Zoonyland: a zoo where the animals are alive</title>
-  <meta name="description" content="Zoonyland is a zoo game for PC. Build anything for over 500 real species that graze, hunt, flee, herd and come to the glass, from neon tetras to T. rex.">
+  <title>Zoonyland | Zoo management game for PC</title>
+  <meta name="description" content="Zoonyland is a zoo management game for PC with over 500 real and prehistoric species, free-form building, walk-in aviaries, deep pools, a wildlife refuge, and full guest, keeper and conservation management.">
   <link rel="canonical" href="https://zoonyland.com/">
   <meta name="theme-color" content="#3fa866">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Zoonyland">
-  <meta property="og:title" content="Zoonyland: a zoo where the animals are alive">
-  <meta property="og:description" content="Build anything for over 500 real species, from neon tetras to T. rex. A zoo game for PC, coming to Steam.">
+  <meta property="og:title" content="Zoonyland | Zoo management game for PC">
+  <meta property="og:description" content="Over 500 real and prehistoric species, free-form building, aviaries, deep pools and a wildlife refuge. In development for PC.">
   <meta property="og:url" content="https://zoonyland.com/">
   <meta property="og:image" content="https://zoonyland.com/img/og.jpg">
   <meta property="og:image:width" content="1200">
@@ -25,10 +25,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <link rel="preload" as="image" href="img/aviary.webp">
+  <link rel="preload" as="image" href="img/waterhole.webp">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
+  <div class="progress" aria-hidden="true"><span></span></div>
 
   <header class="nav" id="top">
     <div class="nav__inner">
@@ -38,10 +39,11 @@
       </a>
       <nav class="nav__links" aria-label="Sections">
         <a href="#animals">Animals</a>
-        <a href="#build">Build</a>
+        <a href="#build">Building</a>
         <a href="#exhibits">Exhibits</a>
         <a href="#refuge">Refuge</a>
-        <a href="#pictures">Pictures</a>
+        <a href="#manage">Management</a>
+        <a href="#pictures">Screenshots</a>
       </nav>
       <a class="pill pill--steam" href="#steam">Coming to Steam</a>
     </div>
@@ -50,41 +52,48 @@
   <main id="main">
     <!-- HERO -->
     <section class="hero" aria-labelledby="hero-title">
-      <svg class="hero__clouds" viewBox="0 0 1440 320" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+      <svg class="hero__clouds" data-depth="0.25" viewBox="0 0 1440 320" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
         <g fill="#fff" stroke="#3b2f2a" stroke-width="4" stroke-linejoin="round">
           <path class="cloud cloud--a" d="M60 150c-6-34 34-52 58-32 10-34 66-38 78-2 30-14 62 8 56 38 0 0-198 0-192-4z"/>
           <path class="cloud cloud--b" d="M1120 110c-8-30 30-48 54-30 12-40 80-42 92 0 34-16 70 10 62 40-48 4-204 4-208-10z"/>
           <path class="cloud cloud--c" d="M700 70c-4-22 22-34 40-22 8-26 52-28 60 0 22-10 46 6 42 28-34 2-140 2-142-6z"/>
         </g>
       </svg>
-      <svg class="hero__hills" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <div class="birds" aria-hidden="true">
+        <svg class="bird bird--1" viewBox="0 0 40 20"><path d="M2 12C8 4 14 4 20 11 26 4 32 4 38 12"/></svg>
+        <svg class="bird bird--2" viewBox="0 0 40 20"><path d="M2 12C8 4 14 4 20 11 26 4 32 4 38 12"/></svg>
+        <svg class="bird bird--3" viewBox="0 0 40 20"><path d="M2 12C8 4 14 4 20 11 26 4 32 4 38 12"/></svg>
+      </div>
+      <svg class="hero__hills" data-depth="-0.12" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
         <path d="M0 110c160-60 300-70 460-40s300 40 460-10 340-60 520-10v160H0z" fill="#a9d98a"/>
-        <g stroke="#3b2f2a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+        <g class="acacias" stroke="#3b2f2a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
           <g transform="translate(110 40) scale(1)"><path d="M0 70 4 20M4 20-14 0M4 20 20 4" fill="none" stroke-width="6"/><path d="M-46 4c4-18 26-24 40-18 10-14 40-14 50 0 18-6 40 2 38 18-20 8-110 8-128 0z" fill="#5cae4a"/></g>
           <g transform="translate(1290 20) scale(1.25)"><path d="M0 70 4 20M4 20-14 0M4 20 20 4" fill="none" stroke-width="5"/><path d="M-46 4c4-18 26-24 40-18 10-14 40-14 50 0 18-6 40 2 38 18-20 8-110 8-128 0z" fill="#5cae4a"/></g>
-          <g transform="translate(1010 62) scale(0.7)"><path d="M0 70 4 20M4 20-14 0M4 20 20 4" fill="none" stroke-width="7"/><path d="M-46 4c4-18 26-24 40-18 10-14 40-14 50 0 18-6 40 2 38 18-20 8-110 8-128 0z" fill="#5cae4a"/></g>
-          <g transform="translate(640 78) scale(0.55)"><path d="M0 70 4 20M4 20-14 0M4 20 20 4" fill="none" stroke-width="8"/><path d="M-46 4c4-18 26-24 40-18 10-14 40-14 50 0 18-6 40 2 38 18-20 8-110 8-128 0z" fill="#5cae4a"/></g>
+          <g transform="translate(1010 62) scale(.7)"><path d="M0 70 4 20M4 20-14 0M4 20 20 4" fill="none" stroke-width="7"/><path d="M-46 4c4-18 26-24 40-18 10-14 40-14 50 0 18-6 40 2 38 18-20 8-110 8-128 0z" fill="#5cae4a"/></g>
+          <g transform="translate(640 78) scale(.55)"><path d="M0 70 4 20M4 20-14 0M4 20 20 4" fill="none" stroke-width="8"/><path d="M-46 4c4-18 26-24 40-18 10-14 40-14 50 0 18-6 40 2 38 18-20 8-110 8-128 0z" fill="#5cae4a"/></g>
         </g>
         <path d="M0 190c200-50 380-40 560-10s380 30 560-6 240-30 320-14v80H0z" fill="#6fbf55" stroke="#3b2f2a" stroke-width="4"/>
       </svg>
 
       <div class="hero__inner">
         <div class="hero__text">
-          <p class="chip">A zoo game for PC &middot; in development</p>
-          <h1 class="wordmark" id="hero-title"><span class="wordmark__a">Zoony</span><span class="wordmark__b">land</span></h1>
-          <p class="hero__lead">A zoo where the animals are alive, from tetras to T.&nbsp;rex.</p>
-          <p class="hero__copy">Shape the land, draw habitats of any outline and fill them with over 500 real species that graze, hunt, flee, nap in the shade and wander over to the glass when your guests come by.</p>
-          <div class="hero__ctas">
-            <a class="btn btn--green" href="#pictures">See the zoo</a>
-            <a class="btn btn--cream" href="#animals">What's inside</a>
+          <p class="chip" data-intro>Zoo management game &middot; PC &middot; In development</p>
+          <h1 class="wordmark" id="hero-title" aria-label="Zoonyland"><span class="wordmark__a" aria-hidden="true">Zoony</span><span class="wordmark__b" aria-hidden="true">land</span></h1>
+          <p class="hero__lead" data-intro>Build and run a zoo with over 500 real and prehistoric species.</p>
+          <p class="hero__copy" data-intro>Shape the land, draw habitats in any shape and build with a modular kit in four styles. Each animal follows the behaviour of its species: herds graze and move together, predators hunt when they're hungry, and young are born, grow up and age.</p>
+          <div class="hero__ctas" data-intro>
+            <a class="btn btn--green" href="#animals">See it in motion</a>
+            <a class="btn btn--cream" href="#manage">All features</a>
           </div>
         </div>
-        <figure class="hero__shot">
-          <div class="frame frame--tilt">
-            <img src="img/aviary.webp" width="1280" height="720" alt="Scarlet macaws flying over guests in a walk-in aviary, with savanna and acacia trees beyond the netting.">
+        <figure class="hero__shot" data-depth="0.08">
+          <div class="frame frame--tilt hero__frame">
+            <video class="clip" autoplay muted loop playsinline preload="auto" poster="img/waterhole.webp" aria-label="Zebras, giraffes, buffalo and hyenas at a waterhole in the wildlife refuge, recorded in the game.">
+              <source src="media/waterhole.mp4" type="video/mp4">
+            </video>
           </div>
-          <figcaption class="sticker sticker--tl">Macaws in a walk-in aviary</figcaption>
-          <span class="sticker sticker--br sticker--green" aria-hidden="true">500+ species</span>
+          <figcaption class="sticker sticker--tl">In game: the refuge waterhole at drinking time</figcaption>
+          <span class="sticker sticker--br sticker--green" aria-hidden="true">541 species</span>
         </figure>
       </div>
     </section>
@@ -92,131 +101,361 @@
     <!-- STATS -->
     <section class="stats" aria-label="Zoonyland in numbers">
       <ul class="stats__list">
-        <li class="stat">
+        <li class="stat" data-reveal>
           <span class="stat__icon stat__icon--green"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#paw"/></svg></span>
-          <span class="stat__num">500+</span>
-          <span class="stat__label">real species, from the neon tetra to Argentinosaurus</span>
+          <span class="stat__num" data-count="541">541</span>
+          <span class="stat__label">species, from the neon tetra to Argentinosaurus</span>
         </li>
-        <li class="stat">
+        <li class="stat" data-reveal>
           <span class="stat__icon stat__icon--gold"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#bone"/></svg></span>
-          <span class="stat__num">25</span>
-          <span class="stat__label">dinosaurs, alongside mammoths and other lost giants</span>
+          <span class="stat__num" data-count="50">50</span>
+          <span class="stat__label">prehistoric animals: dinosaurs, pterosaurs, sea reptiles and Ice Age mammals</span>
         </li>
-        <li class="stat">
-          <span class="stat__icon stat__icon--red"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#house"/></svg></span>
-          <span class="stat__num">4</span>
-          <span class="stat__label">building styles: rustic, pavilion, modern and lodge</span>
-        </li>
-        <li class="stat">
+        <li class="stat" data-reveal>
           <span class="stat__icon stat__icon--blue"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#tree"/></svg></span>
-          <span class="stat__num">1</span>
-          <span class="stat__label">wildlife refuge on your own land, toured by jeep</span>
+          <span class="stat__num" data-count="9">9</span>
+          <span class="stat__label">biomes, each with its own plants, ground cover and climate</span>
+        </li>
+        <li class="stat" data-reveal>
+          <span class="stat__icon stat__icon--red"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#house"/></svg></span>
+          <span class="stat__num" data-count="4">4</span>
+          <span class="stat__label">building styles for every kit piece, barrier and path</span>
         </li>
       </ul>
+    </section>
+
+    <!-- SPECIES TICKER -->
+    <section class="ticker" aria-label="Some of the species in the game">
+      <p class="ticker__label" data-reveal>Some of the species in the game, with their scientific names</p>
+      <div class="ticker__row"><ul class="ticker__track">
+        <li class="tick tick--mam"><b>Plains zebra</b> <i>Equus quagga</i></li>
+        <li class="tick tick--mam"><b>Reticulated giraffe</b> <i>Giraffa reticulata</i></li>
+        <li class="tick tick--pre"><b>Tyrannosaurus rex</b> <i>Tyrannosaurus rex</i></li>
+        <li class="tick tick--mam"><b>Red panda</b> <i>Ailurus fulgens</i></li>
+        <li class="tick tick--bird"><b>Scarlet macaw</b> <i>Ara macao</i></li>
+        <li class="tick tick--sea"><b>Orca</b> <i>Orcinus orca</i></li>
+        <li class="tick tick--cold"><b>Leafcutter ant</b> <i>Atta cephalotes</i></li>
+        <li class="tick tick--mam"><b>Snow leopard</b> <i>Panthera uncia</i></li>
+        <li class="tick tick--pre"><b>Woolly mammoth</b> <i>Mammuthus primigenius</i></li>
+        <li class="tick tick--cold"><b>Blue poison dart frog</b> <i>Dendrobates tinctorius &#x27;azureus&#x27;</i></li>
+        <li class="tick tick--bird"><b>Emperor penguin</b> <i>Aptenodytes forsteri</i></li>
+        <li class="tick tick--sea"><b>Whale shark</b> <i>Rhincodon typus</i></li>
+        <li class="tick tick--cold"><b>Komodo dragon</b> <i>Varanus komodoensis</i></li>
+        <li class="tick tick--mam"><b>Okapi</b> <i>Okapia johnstoni</i></li>
+        <li class="tick tick--pre"><b>Velociraptor</b> <i>Velociraptor mongoliensis</i></li>
+        <li class="tick tick--mam"><b>Platypus</b> <i>Ornithorhynchus anatinus</i></li>
+        <li class="tick tick--cold"><b>Axolotl</b> <i>Ambystoma mexicanum</i></li>
+        <li class="tick tick--mam"><b>Western lowland gorilla</b> <i>Gorilla gorilla gorilla</i></li>
+        <li class="tick tick--mam"><b>Meerkat</b> <i>Suricata suricatta</i></li>
+        <li class="tick tick--sea"><b>Great white shark</b> <i>Carcharodon carcharias</i></li>
+        <li class="tick tick--pre"><b>Argentinosaurus</b> <i>Argentinosaurus huinculensis</i></li>
+        <li class="tick tick--mam"><b>Koala</b> <i>Phascolarctos cinereus</i></li>
+        <li class="tick tick--cold"><b>King cobra</b> <i>Ophiophagus hannah</i></li>
+        <li class="tick tick--mam"><b>Polar bear</b> <i>Ursus maritimus</i></li>
+        <li aria-hidden="true" class="tick tick--mam"><b>Plains zebra</b> <i>Equus quagga</i></li>
+        <li aria-hidden="true" class="tick tick--mam"><b>Reticulated giraffe</b> <i>Giraffa reticulata</i></li>
+        <li aria-hidden="true" class="tick tick--pre"><b>Tyrannosaurus rex</b> <i>Tyrannosaurus rex</i></li>
+        <li aria-hidden="true" class="tick tick--mam"><b>Red panda</b> <i>Ailurus fulgens</i></li>
+        <li aria-hidden="true" class="tick tick--bird"><b>Scarlet macaw</b> <i>Ara macao</i></li>
+        <li aria-hidden="true" class="tick tick--sea"><b>Orca</b> <i>Orcinus orca</i></li>
+        <li aria-hidden="true" class="tick tick--cold"><b>Leafcutter ant</b> <i>Atta cephalotes</i></li>
+        <li aria-hidden="true" class="tick tick--mam"><b>Snow leopard</b> <i>Panthera uncia</i></li>
+        <li aria-hidden="true" class="tick tick--pre"><b>Woolly mammoth</b> <i>Mammuthus primigenius</i></li>
+        <li aria-hidden="true" class="tick tick--cold"><b>Blue poison dart frog</b> <i>Dendrobates tinctorius &#x27;azureus&#x27;</i></li>
+        <li aria-hidden="true" class="tick tick--bird"><b>Emperor penguin</b> <i>Aptenodytes forsteri</i></li>
+        <li aria-hidden="true" class="tick tick--sea"><b>Whale shark</b> <i>Rhincodon typus</i></li>
+        <li aria-hidden="true" class="tick tick--cold"><b>Komodo dragon</b> <i>Varanus komodoensis</i></li>
+        <li aria-hidden="true" class="tick tick--mam"><b>Okapi</b> <i>Okapia johnstoni</i></li>
+        <li aria-hidden="true" class="tick tick--pre"><b>Velociraptor</b> <i>Velociraptor mongoliensis</i></li>
+        <li aria-hidden="true" class="tick tick--mam"><b>Platypus</b> <i>Ornithorhynchus anatinus</i></li>
+        <li aria-hidden="true" class="tick tick--cold"><b>Axolotl</b> <i>Ambystoma mexicanum</i></li>
+        <li aria-hidden="true" class="tick tick--mam"><b>Western lowland gorilla</b> <i>Gorilla gorilla gorilla</i></li>
+        <li aria-hidden="true" class="tick tick--mam"><b>Meerkat</b> <i>Suricata suricatta</i></li>
+        <li aria-hidden="true" class="tick tick--sea"><b>Great white shark</b> <i>Carcharodon carcharias</i></li>
+        <li aria-hidden="true" class="tick tick--pre"><b>Argentinosaurus</b> <i>Argentinosaurus huinculensis</i></li>
+        <li aria-hidden="true" class="tick tick--mam"><b>Koala</b> <i>Phascolarctos cinereus</i></li>
+        <li aria-hidden="true" class="tick tick--cold"><b>King cobra</b> <i>Ophiophagus hannah</i></li>
+        <li aria-hidden="true" class="tick tick--mam"><b>Polar bear</b> <i>Ursus maritimus</i></li>
+      </ul></div>
+      <div class="ticker__row ticker__row--rev"><ul class="ticker__track">
+        <li class="tick tick--pre"><b>African bush elephant</b> <i>Loxodonta africana</i></li>
+        <li class="tick tick--bird"><b>Greater flamingo</b> <i>Phoenicopterus roseus</i></li>
+        <li class="tick tick--pre"><b>Sabre-toothed cat</b> <i>Smilodon fatalis</i></li>
+        <li class="tick tick--sea"><b>Neon tetra</b> <i>Paracheirodon innesi</i></li>
+        <li class="tick tick--mam"><b>Cheetah</b> <i>Acinonyx jubatus</i></li>
+        <li class="tick tick--sea"><b>Green sea turtle</b> <i>Chelonia mydas</i></li>
+        <li class="tick tick--pre"><b>Triceratops</b> <i>Triceratops horridus</i></li>
+        <li class="tick tick--mam"><b>Bornean orangutan</b> <i>Pongo pygmaeus</i></li>
+        <li class="tick tick--cold"><b>Goliath birdeater</b> <i>Theraphosa blondi</i></li>
+        <li class="tick tick--bird"><b>Bald eagle</b> <i>Haliaeetus leucocephalus</i></li>
+        <li class="tick tick--pre"><b>Hippopotamus</b> <i>Hippopotamus amphibius</i></li>
+        <li class="tick tick--pre"><b>Megalodon</b> <i>Otodus megalodon</i></li>
+        <li class="tick tick--cold"><b>Menelaus blue morpho</b> <i>Morpho menelaus</i></li>
+        <li class="tick tick--mam"><b>Grey wolf</b> <i>Canis lupus</i></li>
+        <li class="tick tick--pre"><b>Quetzalcoatlus</b> <i>Quetzalcoatlus northropi</i></li>
+        <li class="tick tick--mam"><b>Aardvark</b> <i>Orycteropus afer</i></li>
+        <li class="tick tick--cold"><b>Saltwater crocodile</b> <i>Crocodylus porosus</i></li>
+        <li class="tick tick--bird"><b>Snowy owl</b> <i>Bubo scandiacus</i></li>
+        <li class="tick tick--pre"><b>Stegosaurus</b> <i>Stegosaurus stenops</i></li>
+        <li class="tick tick--sea"><b>Bottlenose dolphin</b> <i>Tursiops truncatus</i></li>
+        <li class="tick tick--pre"><b>Giant ground sloth</b> <i>Megatherium americanum</i></li>
+        <li class="tick tick--mam"><b>Lion</b> <i>Panthera leo</i></li>
+        <li class="tick tick--sea"><b>Ocellaris clownfish</b> <i>Amphiprion ocellaris</i></li>
+        <li class="tick tick--sea"><b>Sockeye salmon</b> <i>Oncorhynchus nerka</i></li>
+        <li aria-hidden="true" class="tick tick--pre"><b>African bush elephant</b> <i>Loxodonta africana</i></li>
+        <li aria-hidden="true" class="tick tick--bird"><b>Greater flamingo</b> <i>Phoenicopterus roseus</i></li>
+        <li aria-hidden="true" class="tick tick--pre"><b>Sabre-toothed cat</b> <i>Smilodon fatalis</i></li>
+        <li aria-hidden="true" class="tick tick--sea"><b>Neon tetra</b> <i>Paracheirodon innesi</i></li>
+        <li aria-hidden="true" class="tick tick--mam"><b>Cheetah</b> <i>Acinonyx jubatus</i></li>
+        <li aria-hidden="true" class="tick tick--sea"><b>Green sea turtle</b> <i>Chelonia mydas</i></li>
+        <li aria-hidden="true" class="tick tick--pre"><b>Triceratops</b> <i>Triceratops horridus</i></li>
+        <li aria-hidden="true" class="tick tick--mam"><b>Bornean orangutan</b> <i>Pongo pygmaeus</i></li>
+        <li aria-hidden="true" class="tick tick--cold"><b>Goliath birdeater</b> <i>Theraphosa blondi</i></li>
+        <li aria-hidden="true" class="tick tick--bird"><b>Bald eagle</b> <i>Haliaeetus leucocephalus</i></li>
+        <li aria-hidden="true" class="tick tick--pre"><b>Hippopotamus</b> <i>Hippopotamus amphibius</i></li>
+        <li aria-hidden="true" class="tick tick--pre"><b>Megalodon</b> <i>Otodus megalodon</i></li>
+        <li aria-hidden="true" class="tick tick--cold"><b>Menelaus blue morpho</b> <i>Morpho menelaus</i></li>
+        <li aria-hidden="true" class="tick tick--mam"><b>Grey wolf</b> <i>Canis lupus</i></li>
+        <li aria-hidden="true" class="tick tick--pre"><b>Quetzalcoatlus</b> <i>Quetzalcoatlus northropi</i></li>
+        <li aria-hidden="true" class="tick tick--mam"><b>Aardvark</b> <i>Orycteropus afer</i></li>
+        <li aria-hidden="true" class="tick tick--cold"><b>Saltwater crocodile</b> <i>Crocodylus porosus</i></li>
+        <li aria-hidden="true" class="tick tick--bird"><b>Snowy owl</b> <i>Bubo scandiacus</i></li>
+        <li aria-hidden="true" class="tick tick--pre"><b>Stegosaurus</b> <i>Stegosaurus stenops</i></li>
+        <li aria-hidden="true" class="tick tick--sea"><b>Bottlenose dolphin</b> <i>Tursiops truncatus</i></li>
+        <li aria-hidden="true" class="tick tick--pre"><b>Giant ground sloth</b> <i>Megatherium americanum</i></li>
+        <li aria-hidden="true" class="tick tick--mam"><b>Lion</b> <i>Panthera leo</i></li>
+        <li aria-hidden="true" class="tick tick--sea"><b>Ocellaris clownfish</b> <i>Amphiprion ocellaris</i></li>
+        <li aria-hidden="true" class="tick tick--sea"><b>Sockeye salmon</b> <i>Oncorhynchus nerka</i></li>
+      </ul></div>
     </section>
 
     <!-- FEATURES -->
     <section class="features" aria-label="Features">
       <article class="feature" id="animals">
-        <div class="feature__media">
-          <div class="frame frame--tilt-r"><img src="img/refuge.webp" width="1280" height="720" loading="lazy" alt="Zebras, giraffes and buffalo gathered at a waterhole on open savanna, with baobab and acacia trees."></div>
+        <div class="feature__media" data-media>
+          <div class="frame frame--tilt-r">
+            <video class="clip" muted loop playsinline preload="none" poster="img/notice.webp" data-src="media/notice.mp4" aria-label="Grazing animals and a giraffe moving off the track as a tour jeep passes through the refuge, recorded in the game."></video>
+          </div>
+          <span class="media-tag">Recorded in game</span>
         </div>
         <div class="feature__text">
-          <p class="kicker kicker--green">Real animals, alive</p>
-          <h2>Every animal acts like itself</h2>
-          <p>Each one is a real species, with its scientific name, family, home region and conservation status. What it does follows rules you can learn: hunger decides who hunts, prey notices and runs, herds keep together, and the curious come over to the glass where guests are standing.</p>
-          <ul class="tags">
-            <li>Hunts and chases</li><li>Herds and prides</li><li>Breeding and young</li><li>Ageing</li>
+          <p class="kicker kicker--green" data-reveal>Animals</p>
+          <h2 data-reveal>Animals behave like their species</h2>
+          <p data-reveal>Every animal is a real species with its scientific name, family, native region and IUCN conservation status. Each has around a dozen animations, among them eating, drinking, sleeping, grooming, calling and playing, plus a behaviour of its own, such as a zebra's dust bath or a meerkat standing sentry.</p>
+          <ul class="points">
+            <li data-reveal>Herds keep together. Prey watches for predators, raises the alarm and runs.</li>
+            <li data-reveal>Predators hunt when their feeder runs empty: they stalk, chase, catch and eat, shown without gore.</li>
+            <li data-reveal>Content animals breed. Young follow their mothers, grow up and grow old.</li>
+            <li data-reveal>Curious species come to the glass where guests are standing. Apes sit and watch; big cats lie against it.</li>
           </ul>
         </div>
       </article>
 
-      <article class="feature feature--flip" id="build">
-        <div class="feature__media">
-          <div class="frame frame--tilt"><img src="img/zoo-summer.webp" width="1280" height="720" loading="lazy" alt="A zoo on a green headland above the sea, with crowds of guests on a winding path and the building bar along the bottom of the screen."></div>
+      <article class="feature feature--flip" id="habitats">
+        <div class="feature__media" data-media>
+          <div class="frame frame--tilt">
+            <video class="clip" muted loop playsinline preload="none" poster="img/low.webp" data-src="media/low.mp4" aria-label="A low view across a planted savanna habitat with grazing herds, recorded in the game."></video>
+          </div>
+          <span class="media-tag">Recorded in game</span>
         </div>
         <div class="feature__text">
-          <p class="kicker kicker--red">Build anything</p>
-          <h2>No grid in your way</h2>
-          <p>Raise hills and dig lakes. Draw paths of any curve and width, and habitats of any outline. Put buildings together from a kit in four styles, then save the ones you love as blueprints to use again.</p>
-          <ul class="tags">
-            <li>Free-form land</li><li>Curved paths</li><li>Construction kit</li><li>Blueprints</li>
+          <p class="kicker kicker--gold" data-reveal>Habitats</p>
+          <h2 data-reveal>Habitats built around real needs</h2>
+          <p data-reveal>Each species comes from one of nine biomes and wants that biome's plants and ground, the right furnishings, water, enough space and the company of its own kind. The habitat card lists every need, and each one links to the item that meets it.</p>
+          <ul class="points">
+            <li data-reveal>300 kinds of scenery, 270 of them plants, sorted by biome.</li>
+            <li data-reveal>Ten barrier types: fence, hedge, wall, mesh, ditch, moat, rock wall, glass, aviary netting and glasshouse. Each has its own cost, view and strength, and climbers, jumpers and heavy animals escape what can't hold them.</li>
+            <li data-reveal>Any species can share a habitat. Before you place them, the game tells you whether they'll ignore each other, keep each other company, fight, or one will hunt the other.</li>
           </ul>
         </div>
       </article>
 
-      <article class="feature" id="exhibits">
-        <div class="feature__media">
-          <div class="frame frame--tilt-r"><img src="img/tunnel.webp" width="1280" height="720" loading="lazy" alt="Guests inside a glass tunnel under a deep pool, with a hammerhead shark swimming overhead."></div>
+      <article class="feature" id="build">
+        <div class="feature__media" data-media>
+          <div class="frame frame--tilt-r"><img src="img/zoo-summer.webp" width="1280" height="720" loading="lazy" alt="A zoo on a headland above the sea, guests on a winding path, the build bar along the bottom of the screen."></div>
         </div>
         <div class="feature__text">
-          <p class="kicker kicker--blue">Every kind of exhibit</p>
-          <h2>From ant farms to shark tunnels</h2>
-          <p>Habitats, walk-in aviaries and glasshouses. Deep pools with a tunnel your guests walk through. Tanks set into the walls of walk-in houses for reptiles, reef fish, frogs and a whole colony of ants. Living animals and prehistoric ones, side by side in one zoo.</p>
-          <ul class="tags">
-            <li>Aviaries</li><li>Glasshouses</li><li>Deep pools</li><li>Aquariums</li>
-          </ul>
-        </div>
-      </article>
-
-      <article class="feature feature--flip" id="refuge">
-        <div class="feature__media">
-          <div class="frame frame--tilt"><img src="img/station.webp" width="1280" height="720" loading="lazy" alt="Guests at a wooden viewing station looking out over savanna with acacia and baobab trees."></div>
-        </div>
-        <div class="feature__text">
-          <p class="kicker kicker--gold">The refuge</p>
-          <h2>A wild side to your zoo</h2>
-          <p>Set land aside for a managed reserve where predators claim ground and herds roam free. Choose where newcomers are let go, keep the balance, and send guests through it on a jeep ride.</p>
-          <ul class="tags">
-            <li>Jeep rides</li><li>Predator and prey</li><li>A record of every animal</li>
+          <p class="kicker kicker--red" data-reveal>Building</p>
+          <h2 data-reveal>Free-form land, paths and buildings</h2>
+          <p data-reveal>There's no tile grid to work around. Terrain, paths, habitats and scenery are placed freely, and anything can be edited, undone or bulldozed after it's built.</p>
+          <ul class="points">
+            <li data-reveal>Raise, lower, level and smooth terrain with brushes, and paint nine ground types. Dig below the water line to make lakes and rivers.</li>
+            <li data-reveal>Paths of any width and curve that cut into slopes and bridge water.</li>
+            <li data-reveal>A construction kit of 37 piece types (walls, floors, stairs, roofs, trims and decorations) that snap on a half-metre grid, up to four storeys high.</li>
+            <li data-reveal>Four styles: Rustic, Pavilion, Modern and Lodge. Restyle a single building or a whole area later, and save any building as a blueprint.</li>
           </ul>
         </div>
       </article>
     </section>
 
-    <!-- PILLARS -->
-    <section class="pillars" aria-labelledby="pillars-title">
-      <h2 class="section-title" id="pillars-title">Made to be lived in</h2>
-      <div class="pillars__grid">
-        <article class="card">
-          <span class="card__icon card__icon--green"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#leaf"/></svg></span>
-          <h3>Conservation is the long game</h3>
-          <p>Keep threatened animals well to earn the standing that opens the rarest species. Then send kinds bred in your zoo home to the wild.</p>
+    <!-- EXHIBITS: scroll-driven -->
+    <section class="exhibits" id="exhibits" aria-labelledby="exhibits-title">
+      <div class="section-head">
+        <p class="kicker kicker--blue" data-reveal>Exhibits</p>
+        <h2 class="section-title" id="exhibits-title" data-reveal>Exhibits for animals that fly, swim and live in tanks</h2>
+        <p class="section-intro" data-reveal>Open habitats are only the start. Each kind of exhibit has its own rules for what can live in it and how guests see it.</p>
+      </div>
+      <div class="scrolly">
+        <div class="scrolly__sticky" aria-hidden="true">
+          <div class="frame scrolly__frame">
+            <div class="scrolly__item is-active" data-step="0"><video class="clip" muted loop playsinline preload="none" poster="img/aviary-clip.webp" data-src="media/aviary-clip.mp4"></video></div>
+            <div class="scrolly__item" data-step="1"><video class="clip" muted loop playsinline preload="none" poster="img/pool.webp" data-src="media/pool.mp4"></video></div>
+            <div class="scrolly__item" data-step="2"><video class="clip" muted loop playsinline preload="none" poster="img/aquarium.webp" data-src="media/aquarium.mp4"></video></div>
+            <div class="scrolly__item" data-step="3"><img src="img/glasshouse.webp" width="1280" height="720" loading="lazy" alt=""></div>
+          </div>
+          <ol class="scrolly__dots"><li class="is-active"></li><li></li><li></li><li></li></ol>
+        </div>
+        <ol class="scrolly__steps">
+          <li class="step" data-step="0">
+            <div class="step__media frame"><video class="clip" muted loop playsinline preload="none" poster="img/aviary-clip.webp" data-src="media/aviary-clip.mp4" aria-label="Macaws flying inside a walk-in aviary, recorded in the game."></video></div>
+            <span class="step__num">01</span>
+            <h3>Walk-in aviaries</h3>
+            <p>Netted aviaries on masts, built in any of the four styles. Run a path through one and it becomes a walk-in, with double gates and guests walking among the birds. Birds fly, perch, sleep on their perches and come down to feed. 43 species fly, including bats and pterosaurs.</p>
+          </li>
+          <li class="step" data-step="1">
+            <div class="step__media frame"><video class="clip" muted loop playsinline preload="none" poster="img/pool.webp" data-src="media/pool.mp4" aria-label="Sharks and a shoal of fish in a deep salt-water pool, recorded in the game."></video></div>
+            <span class="step__num">02</span>
+            <h3>Deep pools and shark tunnels</h3>
+            <p>Fill a habitat with fresh or salt water up to four metres deep. Glass walls show the water from the side, a house built against the pool becomes an underwater viewing room, and a path through it becomes a glass tunnel. Sharks, rays, dolphins, whales and sea turtles swim at their own depths, and schooling fish move as one shoal that balls up when a predator comes.</p>
+          </li>
+          <li class="step" data-step="2">
+            <div class="step__media frame"><video class="clip" muted loop playsinline preload="none" poster="img/aquarium.webp" data-src="media/aquarium.mp4" aria-label="Fish in a large aquarium inside a walk-in house, recorded in the game."></video></div>
+            <span class="step__num">03</span>
+            <h3>Tanks and aquariums</h3>
+            <p>Draw terrariums and aquariums to any length along a walk-in house's wall, at half or full height and up to four metres deep, or stand them free in the room with glass all round. Choose the substrate, back wall, frame, light and furnishings. There are heated terrariums, fresh, salt and brackish aquariums, and a leafcutter ant farm.</p>
+          </li>
+          <li class="step" data-step="3">
+            <div class="step__media frame"><img src="img/glasshouse.webp" width="1280" height="720" loading="lazy" alt="Guests on a path through a glasshouse garden full of flowers."></div>
+            <span class="step__num">04</span>
+            <h3>Glasshouses and indoor viewing</h3>
+            <p>Glasshouses stay warm in any climate and hold walk-through gardens where butterflies fly free. A house built against a habitat's barrier gives guests a view through glass; the animals sleep inside at night and come in out of the rain and snow.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="features features--tight" aria-label="More features">
+      <article class="feature feature--flip" id="refuge">
+        <div class="feature__media" data-media>
+          <div class="frame frame--tilt">
+            <video class="clip" muted loop playsinline preload="none" poster="img/ride.webp" data-src="media/ride.mp4" aria-label="Riding in the back of a jeep on a tour of the wildlife refuge, recorded in the game."></video>
+          </div>
+          <span class="media-tag">Recorded in game</span>
+        </div>
+        <div class="feature__text">
+          <p class="kicker kicker--gold" data-reveal>Wildlife refuge</p>
+          <h2 data-reveal>A refuge where species live together</h2>
+          <p data-reveal>Draw a refuge of 900 square metres or more and stock it with species that share the land. It's a managed reserve: grazers live off the land, keepers feed predators only once they're hungry, and hunts never take the last animals of a kind.</p>
+          <ul class="points">
+            <li data-reveal>Each predator species holds its own territory and drives rivals off it.</li>
+            <li data-reveal>Herds come down to the waterhole twice a day, and predators wait for them there.</li>
+            <li data-reveal>Lay a track and run jeep tours. Jeeps slow for animals and stop at sightings, and you can ride along in the back.</li>
+            <li data-reveal>Every death is recorded with its cause. Threatened species bred in the zoo can be sent back to the wild.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="feature" id="prehistoric">
+        <div class="feature__media" data-media>
+          <div class="frame frame--tilt-r">
+            <div class="placeholder" role="img" aria-label="Footage of the prehistoric animals is coming soon.">
+              <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#bone"/></svg>
+              <span>Prehistoric footage coming soon</span>
+            </div>
+          </div>
+          
+        </div>
+        <div class="feature__text">
+          <p class="kicker kicker--green" data-reveal>Prehistoric animals</p>
+          <h2 data-reveal>Dinosaurs and Ice Age giants</h2>
+          <p data-reveal>50 extinct species sit at the far ends of the Tree of Life, each unlocked from a living relative: the woolly mammoth from the African elephant, Smilodon from the lion, Mosasaurus by way of the dolphin, great white and orca. They follow current science rather than films, so Velociraptor is turkey-sized and feathered.</p>
+          <ul class="points">
+            <li data-reveal>25 dinosaurs, 5 pterosaurs, 7 prehistoric sea animals, 11 Ice Age mammals, a terror bird and Deinosuchus.</li>
+            <li data-reveal>The largest and most popular animals in the game, with the biggest pull on guests.</li>
+            <li data-reveal>Giants break through anything except a rock wall or a moat. If one gets loose, the paths close until it's caught.</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <!-- MANAGEMENT -->
+    <section class="manage" id="manage" aria-labelledby="manage-title">
+      <div class="section-head">
+        <p class="kicker kicker--red" data-reveal>Management</p>
+        <h2 class="section-title" id="manage-title" data-reveal>Running the zoo</h2>
+        <p class="section-intro" data-reveal>Behind the exhibits is a full management game: money, staff, guests, breeding and conservation.</p>
+      </div>
+      <div class="manage__grid">
+        <article class="card" data-reveal>
+          <span class="card__icon card__icon--blue"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#person"/></svg></span>
+          <h3>Guests</h3>
+          <p>Guests get hungry, thirsty and tired, need the toilet, and go out of their way to deal with it. They choose where to go by each exhibit's appeal, and their mood drives word of mouth and tomorrow's attendance.</p>
         </article>
-        <article class="card">
-          <span class="card__icon card__icon--gold"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#star"/></svg></span>
-          <h3>Something to discover</h3>
-          <p>Rare colours bred true from carriers, real hybrids, prehistoric animals at the far ends of the Tree of Life, and three legends to find. Keep an eye on your pronghorn.</p>
+        <article class="card" data-reveal>
+          <span class="card__icon card__icon--red"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#shop"/></svg></span>
+          <h3>Shops and cafés</h3>
+          <p>Any kit building with a counter is a shop. Pick its wares and prices, stock gift shops with displays, and build walk-in shops and cafés with seating inside. Guests carry away what they buy.</p>
         </article>
-        <article class="card">
-          <span class="card__icon card__icon--red"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#heart"/></svg></span>
-          <h3>Cozy, not chores</h3>
-          <p>Needs are gentle, and common animals are always on sale at a fair price. When something is wrong the game says what, says how to fix it, and takes you there.</p>
+        <article class="card" data-reveal>
+          <span class="card__icon card__icon--green"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#key"/></svg></span>
+          <h3>Keepers</h3>
+          <p>Named keepers look after their own habitats, and animals come to trust the keeper they know. Schedule enrichment, keeper talks and close encounters, and move animals by hand.</p>
         </article>
-        <article class="card">
-          <span class="card__icon card__icon--blue"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#sun"/></svg></span>
+        <article class="card" data-reveal>
+          <span class="card__icon card__icon--gold"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ticket"/></svg></span>
+          <h3>Shows and rides</h3>
+          <p>Bird flight, sea lion and dolphin shows run on a timetable with stands for the crowd. Cable cars, boat rides and small trains carry guests to the far parts of the zoo for a fare.</p>
+        </article>
+        <article class="card" data-reveal>
+          <span class="card__icon card__icon--red"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#dna"/></svg></span>
+          <h3>Genetics</h3>
+          <p>Animals inherit six traits and their species' rare colour forms, such as the white lion and the king cheetah. Gene tests and a stud book help you breed for them and avoid inbreeding. There are also 11 real hybrids and three legendary animals to find.</p>
+        </article>
+        <article class="card" data-reveal>
+          <span class="card__icon card__icon--green"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#tree"/></svg></span>
+          <h3>Tree of Life</h3>
+          <p>Unlock new species with credits earned by mastering the ones you keep: days at high welfare, guests who enjoyed them, and young raised. Each branch follows a real animal group.</p>
+        </article>
+        <article class="card" data-reveal>
+          <span class="card__icon card__icon--blue"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#leaf"/></svg></span>
+          <h3>Conservation</h3>
+          <p>Keeping threatened species well raises the zoo's conservation standing. Higher standing brings accreditation and the critically endangered species; poor welfare brings inspections.</p>
+        </article>
+        <article class="card" data-reveal>
+          <span class="card__icon card__icon--gold"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#sun"/></svg></span>
           <h3>Seasons and weather</h3>
-          <p>Thirty-day seasons turn the trees gold, then bare. Rain sends guests under cover, snow settles on the paths, and the lamps come on at dusk.</p>
+          <p>Thirty-day seasons, rain and snow, and a full day and night. Weather changes how many guests come and where they go, and animals from warm climates head indoors in winter.</p>
         </article>
       </div>
+    </section>
+
+    <!-- WAYS TO PLAY -->
+    <section class="modes" aria-labelledby="modes-title">
+      <h2 class="section-title" id="modes-title" data-reveal>Ways to play</h2>
+      <ol class="modes__list">
+        <li class="mode" data-reveal><h3>Tutorial</h3><p>A guided first zoo in ten steps, with no way to fail.</p></li>
+        <li class="mode" data-reveal><h3>Career</h3><p>Start with $20,000 and a few species, and grow the zoo from there.</p></li>
+        <li class="mode" data-reveal><h3>Creative</h3><p>Build freely, with gene tests and restyling at no cost and litter that can be switched off.</p></li>
+        <li class="mode" data-reveal><h3>Scenarios</h3><p>Savanna Station: 25 days to meet six goals at once, from a pride of three lions to $5,000 a day.</p></li>
+      </ol>
     </section>
 
     <!-- GALLERY -->
     <section class="gallery" id="pictures" aria-labelledby="pictures-title">
       <div class="gallery__head">
-        <h2 class="section-title" id="pictures-title">Pictures from the zoo</h2>
-        <p class="gallery__note">Taken in the game as it is being made. It keeps getting better.</p>
+        <h2 class="section-title" id="pictures-title" data-reveal>Screenshots</h2>
+        <p class="gallery__note" data-reveal>Captured in the current development build.</p>
       </div>
       <ul class="gallery__grid">
-        <li class="shot shot--wide"><button type="button" data-full="img/aviary.webp"><img src="img/aviary.webp" width="1280" height="720" loading="lazy" alt="Scarlet macaws over a walk-in aviary."></button><span>A walk-in aviary</span></li>
-        <li class="shot"><button type="button" data-full="img/refuge.webp"><img src="img/refuge.webp" width="1280" height="720" loading="lazy" alt="Herds at a waterhole in the refuge."></button><span>Herds at the waterhole</span></li>
-        <li class="shot"><button type="button" data-full="img/tunnel.webp"><img src="img/tunnel.webp" width="1280" height="720" loading="lazy" alt="A hammerhead above the tunnel."></button><span>Under the deep pool</span></li>
-        <li class="shot"><button type="button" data-full="img/zoo-dusk.webp"><img src="img/zoo-dusk.webp" width="1280" height="720" loading="lazy" alt="The zoo by the sea at dusk, lamps lit along the path."></button><span>Lamps on at dusk</span></li>
-        <li class="shot"><button type="button" data-full="img/glasshouse.webp"><img src="img/glasshouse.webp" width="1280" height="720" loading="lazy" alt="Guests walking among flowers inside a glasshouse."></button><span>Inside the glasshouse</span></li>
-        <li class="shot"><button type="button" data-full="img/boat.webp"><img src="img/boat.webp" width="1280" height="720" loading="lazy" alt="Boats on a lake ride beside the paths."></button><span>The boat ride</span></li>
-        <li class="shot"><button type="button" data-full="img/station.webp"><img src="img/station.webp" width="1280" height="720" loading="lazy" alt="Guests at the refuge's viewing station."></button><span>The refuge station</span></li>
-        <li class="shot"><button type="button" data-full="img/zoo-summer.webp"><img src="img/zoo-summer.webp" width="1280" height="720" loading="lazy" alt="Crowds on a winding path above the sea."></button><span>Summer crowds</span></li>
-        <li class="shot shot--wide shot--end"><button type="button" data-full="img/zoo-winter.webp"><img src="img/zoo-winter.webp" width="1280" height="720" loading="lazy" alt="The zoo under snow in winter."></button><span>Winter on the hill</span></li>
+        <li class="shot shot--wide" data-reveal><button type="button" data-full="img/aviary.webp"><img src="img/aviary.webp" width="1280" height="720" loading="lazy" alt="Scarlet macaws over a walk-in aviary."></button><span>Walk-in aviary</span></li>
+        <li class="shot" data-reveal><button type="button" data-full="img/refuge.webp"><img src="img/refuge.webp" width="1280" height="720" loading="lazy" alt="Herds at a waterhole in the refuge."></button><span>Refuge waterhole</span></li>
+        <li class="shot" data-reveal><button type="button" data-full="img/tunnel.webp"><img src="img/tunnel.webp" width="1280" height="720" loading="lazy" alt="A hammerhead above the glass tunnel."></button><span>Shark tunnel</span></li>
+        <li class="shot" data-reveal><button type="button" data-full="img/zoo-dusk.webp"><img src="img/zoo-dusk.webp" width="1280" height="720" loading="lazy" alt="The zoo by the sea at dusk, lamps lit along the path."></button><span>Dusk</span></li>
+        <li class="shot" data-reveal><button type="button" data-full="img/glasshouse.webp"><img src="img/glasshouse.webp" width="1280" height="720" loading="lazy" alt="Guests walking among flowers inside a glasshouse."></button><span>Glasshouse garden</span></li>
+        <li class="shot" data-reveal><button type="button" data-full="img/boat.webp"><img src="img/boat.webp" width="1280" height="720" loading="lazy" alt="Boats on a lake ride beside the paths."></button><span>Boat ride</span></li>
+        <li class="shot" data-reveal><button type="button" data-full="img/station.webp"><img src="img/station.webp" width="1280" height="720" loading="lazy" alt="Guests at the refuge's jeep station."></button><span>Jeep station</span></li>
+        <li class="shot" data-reveal><button type="button" data-full="img/zoo-summer.webp"><img src="img/zoo-summer.webp" width="1280" height="720" loading="lazy" alt="Crowds on a winding path above the sea."></button><span>Summer</span></li>
+        <li class="shot shot--wide shot--end" data-reveal><button type="button" data-full="img/zoo-winter.webp"><img src="img/zoo-winter.webp" width="1280" height="720" loading="lazy" alt="The zoo under snow in winter."></button><span>Winter</span></li>
       </ul>
     </section>
 
@@ -228,8 +467,8 @@
       </svg>
       <div class="steam__inner">
         <svg class="steam__mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#paw-badge"/></svg>
-        <h2 id="steam-title">Coming to PC on Steam</h2>
-        <p>Zoonyland is being made now, for one full release. The store page, with wishlists, is on the way. Check back here.</p>
+        <h2 id="steam-title" data-reveal>Coming to Steam</h2>
+        <p data-reveal>Zoonyland is in development for PC as one full release, with no early access. A Steam page with wishlists will be linked here when it goes live.</p>
       </div>
     </section>
   </main>
@@ -240,16 +479,16 @@
         <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#paw-badge"/></svg>
         <span class="brand__name">Zoonyland</span>
       </a>
-      <p>&copy; <span data-year>2026</span> Zoonyland. All pictures are from the game in development.</p>
+      <p>&copy; <span data-year>2026</span> Zoonyland. Screenshots and video are from the game in development.</p>
     </div>
   </footer>
 
-  <dialog class="lightbox" aria-label="Picture viewer">
+  <dialog class="lightbox" aria-label="Screenshot viewer">
     <img alt="">
     <p class="lightbox__caption"></p>
     <button type="button" class="lightbox__btn lightbox__close" aria-label="Close">&times;</button>
-    <button type="button" class="lightbox__btn lightbox__prev" aria-label="Previous picture">&#8249;</button>
-    <button type="button" class="lightbox__btn lightbox__next" aria-label="Next picture">&#8250;</button>
+    <button type="button" class="lightbox__btn lightbox__prev" aria-label="Previous screenshot">&#8249;</button>
+    <button type="button" class="lightbox__btn lightbox__next" aria-label="Next screenshot">&#8250;</button>
   </dialog>
 
   <!-- Icon sprites -->
@@ -274,18 +513,29 @@
       <symbol id="leaf" viewBox="0 0 64 64">
         <path fill="currentColor" d="M54 8C28 8 10 20 10 40c0 5 1 9 4 13 3-10 10-19 22-26-9 8-14 16-17 28 4 2 8 3 13 3 18 0 26-20 22-50z"/>
       </symbol>
-      <symbol id="star" viewBox="0 0 64 64">
-        <path fill="currentColor" d="m32 6 7.6 16.4L57 24.5 44 37l3.4 17.8L32 46l-15.4 8.8L20 37 7 24.5l17.4-2.1z"/>
-      </symbol>
-      <symbol id="heart" viewBox="0 0 64 64">
-        <path fill="currentColor" d="M32 55S8 40 8 23a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 17-24 32-24 32z"/>
-      </symbol>
       <symbol id="sun" viewBox="0 0 64 64">
         <circle cx="32" cy="32" r="12" fill="currentColor"/><g stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M32 6v7M32 51v7M6 32h7M51 32h7M13.6 13.6l5 5M45.4 45.4l5 5M13.6 50.4l5-5M45.4 18.6l5-5"/></g>
+      </symbol>
+      <symbol id="person" viewBox="0 0 64 64">
+        <circle cx="32" cy="18" r="10" fill="currentColor"/><path fill="currentColor" d="M14 56c0-12 8-22 18-22s18 10 18 22z"/>
+      </symbol>
+      <symbol id="shop" viewBox="0 0 64 64">
+        <path fill="currentColor" d="M8 22 14 8h36l6 14c0 5-4 8-8 8s-8-3-8-8c0 5-4 8-8 8s-8-3-8-8c0 5-4 8-8 8s-8-3-8-8z"/><path fill="currentColor" d="M12 34h40v22H38V42H26v14H12z"/>
+      </symbol>
+      <symbol id="key" viewBox="0 0 64 64">
+        <circle cx="20" cy="32" r="12" fill="none" stroke="currentColor" stroke-width="7"/><path d="M31 32h25M48 32v10M56 32v8" stroke="currentColor" stroke-width="7" stroke-linecap="round" fill="none"/>
+      </symbol>
+      <symbol id="ticket" viewBox="0 0 64 64">
+        <path fill="currentColor" d="M6 18h52v9a5 5 0 0 0 0 10v9H6v-9a5 5 0 0 0 0-10z"/>
+      </symbol>
+      <symbol id="dna" viewBox="0 0 64 64">
+        <path d="M20 6c0 18 24 18 24 32s-24 14-24 20M44 6c0 18-24 18-24 32s24 14 24 20" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M24 16h16M24 48h16M27 27h10" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
       </symbol>
     </defs>
   </svg>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
   <script src="main.js" defer></script>
 </body>
 </html>
