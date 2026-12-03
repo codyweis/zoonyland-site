@@ -19,6 +19,10 @@ with the custom domain in `CNAME`.
 - `animals/`: the field guide, a card for every species and a page for each (opened in place, linked as
   `animals/#lion`). `animals.css` and `animals.js` are its own; it also loads `../styles.css`. The cards are written
   into `index.html` by the generator, so the list reads without JavaScript; `data.json` holds the rest.
+- `herd.js` (both pages): the Animals button in the header, whose window changes animal every few seconds, and the
+  way into the guide. A link marked `data-herd` sends a dust cloud across the page with a herd running behind it; the
+  guide's head script covers the page from its first paint and `herd.js` runs the herd off it, the dust uncovering the
+  guide. With `prefers-reduced-motion` the links just go.
 - `img/animals/`: the guide's pictures, drawn by the game: `<id>.webp` for the cards, `big/<id>[_form].webp` for the
   pages (female, young and named colour forms where they differ), `range/<id>.webp` for the range maps (laid over
   `earth.webp`), and `keeper.webp` for the size comparisons.

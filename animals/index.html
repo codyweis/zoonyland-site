@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>/* Arriving through the Animals button: cover the page until herd.js runs the herd off it. */
+    try { var t = +sessionStorage.getItem('zoony-herd'); if (t && Date.now() - t < 5000 && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('herd-in'); } catch (e) {}</script>
   <title>Animals | Zoonyland field guide</title>
   <meta name="description" content="Every species in Zoonyland, a zoo management game for PC: 541 real and prehistoric animals with their ranges, sizes, needs, colour forms and place in the Tree of Life.">
   <link rel="canonical" href="https://zoonyland.com/animals/">
@@ -38,14 +40,14 @@
         <span class="brand__name">Zoonyland</span>
       </a>
       <nav class="nav__links" aria-label="Site">
-        <a href="./" class="nav__guide is-active" aria-current="page">Animals</a>
         <a href="../#build">Building</a>
         <a href="../#exhibits">Exhibits</a>
         <a href="../#refuge">Refuge</a>
         <a href="../#manage">Management</a>
         <a href="../#pictures">Screenshots</a>
       </nav>
-      <a class="pill pill--steam" href="../#steam">Coming to Steam</a>
+      <a class="herdbtn" href="./" aria-current="page"><span class="herdbtn__badge" aria-hidden="true"><img src="../img/animals/lion.webp" alt=""></span>Animals</a>
+      <a class="pill pill--steam" href="../#steam"><span class="pill__long">Coming to </span>Steam</a>
     </div>
   </header>
 
@@ -705,6 +707,7 @@
     </defs>
   </svg>
 
+  <script src="../herd.js" defer></script>
   <script src="animals.js" defer></script>
 </body>
 </html>

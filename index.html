@@ -38,14 +38,14 @@
         <span class="brand__name">Zoonyland</span>
       </a>
       <nav class="nav__links" aria-label="Sections">
-        <a class="nav__guide" href="animals/">Animals</a>
         <a href="#build">Building</a>
         <a href="#exhibits">Exhibits</a>
         <a href="#refuge">Refuge</a>
         <a href="#manage">Management</a>
         <a href="#pictures">Screenshots</a>
       </nav>
-      <a class="pill pill--steam" href="#steam">Coming to Steam</a>
+      <a class="herdbtn" href="animals/" data-herd><span class="herdbtn__badge" aria-hidden="true"><img src="img/animals/lion.webp" alt=""></span>Animals</a>
+      <a class="pill pill--steam" href="#steam"><span class="pill__long">Coming to </span>Steam</a>
     </div>
   </header>
 
@@ -104,7 +104,7 @@
         <li class="stat" data-reveal>
           <span class="stat__icon stat__icon--green"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#paw"/></svg></span>
           <span class="stat__num" data-count="541">541</span>
-          <span class="stat__label">species, from the neon tetra to Argentinosaurus. <a href="animals/">See them all</a></span>
+          <span class="stat__label">species, from the neon tetra to Argentinosaurus. <a href="animals/" data-herd>See them all</a></span>
         </li>
         <li class="stat" data-reveal>
           <span class="stat__icon stat__icon--gold"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#bone"/></svg></span>
@@ -227,7 +227,7 @@
         <li aria-hidden="true" class="tick tick--sea"><a href="animals/#clownfish" tabindex="-1"><b>Ocellaris clownfish</b> <i>Amphiprion ocellaris</i></a></li>
         <li aria-hidden="true" class="tick tick--sea"><a href="animals/#sockeye_salmon" tabindex="-1"><b>Sockeye salmon</b> <i>Oncorhynchus nerka</i></a></li>
       </ul></div>
-      <p class="ticker__more" data-reveal><a class="btn btn--green" href="animals/">Open the field guide</a><span>All 541 species, with their ranges, sizes, needs and colour forms.</span></p>
+      <p class="ticker__more" data-reveal><a class="btn btn--green" href="animals/" data-herd>Open the field guide</a><span>All 541 species, with their ranges, sizes, needs and colour forms.</span></p>
     </section>
 
     <!-- FEATURES -->
@@ -537,6 +537,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="herd.js" defer></script>
   <script src="main.js" defer></script>
 </body>
 </html>
