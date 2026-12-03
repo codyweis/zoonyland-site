@@ -42,8 +42,9 @@ To redraw the guide after the animals change: build the game (`tools/shot.sh` bu
 
 The first is the game's `-portraits` flag (`ZooGame.Portraits.cs`): every species on the encyclopedia's stage, drawn over
 black and over white and cut out from the difference, plus each range lit on the globe's map. It takes about a minute.
-The second writes `animals/data.json`, the cards and the WebP pictures. Hybrids and legends are left out: the game keeps
-them for players to find.
+The second writes `animals/data.json`, the cards and the WebP pictures, and the species count on both pages. A picture
+that looks the same as the one already there is kept, so a redraw changes only the animals whose looks changed. Hybrids
+and legends are left out: the game keeps them for players to find.
 
 To preview: `python3 -m http.server 8765` here, then open http://localhost:8765.
 

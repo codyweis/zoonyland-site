@@ -19,6 +19,7 @@ Writes:
 Needs Pillow (pip install pillow).
 """
 import html
+import io
 import json
 import os
 import re
@@ -322,9 +323,24 @@ def fit(im, w, h):
     return im
 
 
-def save_webp(im, path, quality):
+def save_webp(im, path, quality, **opts):
+    """Writes a WebP, but keeps the one already there where it looks the same, so a redraw changes only what changed."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    im.save(path, "WEBP", quality=quality, alpha_quality=92, method=6)
+    buf = io.BytesIO()
+    im.save(buf, "WEBP", quality=quality, method=6, **(opts or {"alpha_quality": 92}))
+    if os.path.exists(path) and looks_same(Image.open(path), Image.open(io.BytesIO(buf.getvalue()))):
+        return
+    with open(path, "wb") as f:
+        f.write(buf.getvalue())
+
+
+def looks_same(a, b):
+    # Seen over grey, so the colour under clear pixels does not count.
+    if a.size != b.size:
+        return False
+    grey = Image.new("RGBA", a.size, (128, 128, 128, 255))
+    diff = ImageChops.difference(Image.alpha_composite(grey, a.convert("RGBA")), Image.alpha_composite(grey, b.convert("RGBA")))
+    return sum(diff.convert("L").histogram()[24:]) < a.size[0] * a.size[1] * 0.003
 
 
 def same_picture(a, b):
@@ -385,7 +401,7 @@ def main():
         zones = rg.get("zones", [])
         if shots and rg.get("map"):
             rim = lit(Image.open(os.path.join(shots, "range", sid + ".png")))
-            rim.save(os.path.join(out_img, "range", sid + ".webp"), "WEBP", lossless=True, method=6, quality=100)
+            save_webp(rim, os.path.join(out_img, "range", sid + ".webp"), 100, lossless=True)
         cls = CLASS_OF.get(s["group"], "mammal")
         if s.get("period"):
             cls = "prehistoric"
@@ -487,9 +503,19 @@ def write_cards(entries, out_img):
     text = open(page).read()
     text = re.sub(r"(<!-- cards -->).*?(<!-- /cards -->)", lambda m: m.group(1) + "\n" + "\n".join(cards) + "\n" + m.group(2),
                   text, flags=re.S)
-    text = re.sub(r'data-total="\d+"', 'data-total="%d"' % len(entries), text)
+    text = re.sub(r'data-total="\d+">\d+<', 'data-total="%d">%d<' % (len(entries), len(entries)), text)
+    text = re.sub(r"(Zoonyland, a zoo management game for PC: |All )\d+( real and prehistoric| species in Zoonyland)",
+                  lambda m: m.group(1) + str(len(entries)) + m.group(2), text)
     text = re.sub(r"<!-- total -->\d+<!-- /total -->", "<!-- total -->%d<!-- /total -->" % len(entries), text)
     open(page, "w").write(text)
+    # The home page's count: the sticker, the counter and the guide's button.
+    home = os.path.join(SITE, "index.html")
+    n = len(entries)
+    text = open(home).read()
+    text = re.sub(r">\d+ species<", ">%d species<" % n, text)
+    text = re.sub(r'data-count="\d+">\d+<(?=/span>\s*<span class="stat__label">species)', 'data-count="%d">%d<' % (n, n), text)
+    text = re.sub(r"All \d+ species, with", "All %d species, with" % n, text)
+    open(home, "w").write(text)
 
 
 if __name__ == "__main__":
