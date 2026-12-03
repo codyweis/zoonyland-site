@@ -134,8 +134,11 @@
     var tail = start - m.wall * 0.3;
     o.row.animate([{ transform: 'translateX(' + start + 'px)' }, { transform: 'translateX(' + end + 'px)' }], opts);
     o.wall.animate([{ transform: 'translateX(' + tail + 'px)' }, { transform: 'translateX(' + (tail + end - start) + 'px)' }], opts);
+    var done = function () { o.herd.remove(); };
     o.scene.animate([{ clipPath: edge(tail, 'right') }, { clipPath: edge(tail + end - start, 'right') }], opts)
-      .finished.then(function () { o.herd.remove(); });
+      .finished.then(done);
+    // Without frames (a page opened in the background) the animation waits; the guide must not.
+    setTimeout(done, opts.duration + 500);
     // Clicks go through to the guide as soon as it shows.
     o.herd.style.pointerEvents = 'none';
   }
