@@ -1,0 +1,304 @@
+#!/usr/bin/env python3
+"""Builds the field guide's data and pictures (animals/) from the game.
+
+Usage:
+  python3 tools/animals.py <game repo> <portraits folder>
+
+<game repo> is the Animal World checkout (its species list is read from
+AnimalWorld/Assets/AnimalWorld/Resources/species.json). <portraits folder> is what the built game writes with
+  AnimalWorld.app/Contents/MacOS/AnimalWorld -screen-fullscreen 0 -portraits <folder>
+(ZooGame.Portraits.cs in the game): a cut-out PNG of every species and form, portraits.json, earth.png and range/*.png.
+
+Writes:
+  animals/data.json            every species, its facts, its pictures and their sizes in metres
+  animals/index.html           the cards between the <!-- cards --> markers, so the list reads without JavaScript
+  img/animals/<id>.webp        card picture (480 x 360 at most)
+  img/animals/big/<file>.webp  page picture of each form (960 x 720 at most)
+  img/animals/range/<id>.webp  the range in orange, to lay over img/animals/earth.webp
+Needs Pillow (pip install pillow).
+"""
+import html
+import json
+import os
+import re
+import sys
+
+from PIL import Image, ImageChops
+
+SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RANGE_COLOUR = (240, 168, 48)  # the game lights land in orange and sea in pale blue; on the site both are orange
+
+
+def lit(rim):
+    """A range in one colour, keeping how much of each spot the range covers."""
+    out = Image.new("RGBA", rim.size, RANGE_COLOUR + (0,))
+    out.putalpha(rim.convert("RGBA").getchannel("A"))
+    return out
+
+
+CLASSES = [
+    ("mammal", "Mammals", ["Antelope and giraffes", "Cats", "Monkeys", "Small carnivores", "Cattle, sheep and goats",
+                           "Dogs and hyenas", "Small mammals", "Marine mammals", "Horses and camels",
+                           "Marsupials and monotremes", "Pigs and tapirs", "Deer", "Bears", "Giants",
+                           "Anteaters, sloths and other oddities", "Apes", "Lemurs", "Bats"]),
+    ("bird", "Birds", ["Birds", "Birds of prey and owls", "Parrots"]),
+    ("reptile", "Reptiles", ["Lizards", "Snakes", "Crocodilians", "Tortoises and turtles", "Sea turtles"]),
+    ("amphibian", "Amphibians", ["Amphibians"]),
+    ("fish", "Fish", ["Freshwater fish", "Reef fish", "Sharks and rays"]),
+    ("invert", "Invertebrates", ["Invertebrates", "Butterflies", "Spiders and scorpions"]),
+    ("prehistoric", "Prehistoric", ["Dinosaurs", "Pterosaurs", "Prehistoric sea life", "Prehistoric mammals",
+                                    "Other prehistoric animals"]),
+]
+CLASS_OF = {g: c for c, _, gs in CLASSES for g in gs}
+GROUP_ORDER = [g for _, _, gs in CLASSES for g in gs]
+
+STATUS = {
+    "Critically endangered": "CR", "Endangered": "EN", "Vulnerable": "VU", "Near threatened": "NT",
+    "Least concern": "LC", "Data deficient": "DD", "Not evaluated": "NE", "Domesticated": "DOM",
+    "Extinct in the wild": "EW", "Extinct": "EX", "": "NE",
+}
+
+# Where a species is from, by continent, read from its region's words. A species may be in more than one.
+CONTINENTS = [
+    ("africa", "Africa", r"africa|sahara|sahel|kenya|ethiopia|somalia|madagascar|congo|tanzania|uganda|namib|kalahari|"
+                         r"morocco|egypt|nile|botswana|zimbabwe|zambia|cameroon|gabon|nigeria|ghana|senegal|"
+                         r"mozambique|angola|rwanda|sudan|horn of|serengeti|aldabra|seychelles|cape |guinea\b"),
+    ("asia", "Asia", r"asia|india|china|himalaya|tibet|nepal|bhutan|borneo|sumatra|java|bali|indonesia|malay|thailand|"
+                     r"vietnam|burma|myanmar|philippines|japan|korea|siberia|mongolia|arabia|middle east|iran|caspian|"
+                     r"sri lanka|komodo|sulawesi|russian far east|bengal|sunda|gobi|caucasus|eurasia|turkey|israel"),
+    ("europe", "Europe", r"europe|eurasia|britain|england|wales|scotland|ireland|spain|france|germany|bavaria|alps|"
+                         r"scandinavia|norway|sweden|finland|iceland|mediterranean|portugal|italy|greece|balkans|"
+                         r"danube|poland|caucasus|russia\b|lyme|dorset"),
+    ("namerica", "North America", r"north america|canada|alaska|united states|usa|mexico|texas|florida|california|"
+                                  r"rock|prairie|montana|dakota|wyoming|colorado|utah|alberta|saskatchewan|new mexico|"
+                                  r"arizona|oregon|louisiana|mississippi|alabama|maine|new england|great lakes|"
+                                  r"greenland|cuba|caribbean|the americas|nearly worldwide|yucatan|gulf of mexico"),
+    ("samerica", "Central and South America", r"south america|central america|amazon|andes|brazil|argentin|chile|"
+                                              r"peru|bolivia|colombia|venezuela|ecuador|guiana|guyana|suriname|paraguay|"
+                                              r"uruguay|patagonia|pampas|galapagos|panama|costa rica|honduras|"
+                                              r"the americas|falkland|tocantins|araripe|caribbean|southern mexico|"
+                                              r"to colombia|to northern argentina|to the amazon"),
+    ("oceania", "Australia and Oceania", r"australia|tasmania|new guinea|new zealand|queensland|cape york|pacific islands|"
+                                         r"polynesia|melanesia|fiji|hawaii"),
+    ("ocean", "Oceans", r"ocean|seas\b|sea\b|reef|atlantic|pacific|indian ocean|coast|worldwide|caribbean|gulf"),
+    ("polar", "Polar regions", r"arctic|antarctic|subantarctic|polar|tundra|greenland|kerguelen|south georgia"),
+]
+
+DIET = {"herbivore": "Plants", "carnivore": "Meat", "omnivore": "Plants and meat", "insectivore": "Insects",
+        "piscivore": "Fish"}
+ESCAPE = {"climbs": "Climbs out of low barriers", "jumps": "Jumps low barriers", "giant": "Breaks most barriers",
+          "heavy": "Pushes through weak barriers"}
+SPECIAL = {"bathe": "Bathes and throws mud", "dustbath": "Rolls in dust", "pronk": "Pronks: leaps stiff-legged",
+           "wallow": "Wallows in mud", "roar": "Roars", "sentry": "Stands sentry", "display": "Displays",
+           "sunbathe": "Basks", "drum": "Drums"}
+USES = {"perch": "perches", "toy": "toys", "pool": "a pool", "climb": "climbing frames", "shelter": "shelter",
+        "log": "logs", "rocks": "rocks", "nest": "nest boxes", "burrow": "burrows", "sand": "sand", "hide": "hides",
+        "scratch": "scratching posts", "basking": "a basking spot"}
+
+
+def diet_of(s):
+    """Sharing.DietOf in the game: the entry's own diet, else the usual for its group and family."""
+    if s.get("diet"):
+        return s["diet"]
+    if s.get("aquatic"):
+        return "carnivore" if s.get("predator") else "insectivore"
+    g, fam = s.get("group", ""), s.get("family", "")
+    if g in ("Cats", "Dogs and hyenas", "Bears", "Crocodilians", "Small carnivores", "Snakes"):
+        return "carnivore"
+    if g == "Marine mammals":
+        return "piscivore"
+    if g == "Lizards":
+        return "herbivore" if fam == "Iguanidae" else "carnivore" if fam in ("Varanidae", "Helodermatidae") else "insectivore"
+    if g == "Tortoises and turtles":
+        return "herbivore" if fam == "Testudinidae" else "omnivore"
+    if g == "Birds":
+        if fam == "Spheniscidae":
+            return "piscivore"
+        if fam == "Apterygidae":
+            return "insectivore"
+        if fam in ("Phoenicopteridae", "Struthionidae", "Anatidae", "Psittacidae", "Psittaculidae", "Cacatuidae",
+                   "Strigopidae", "Columbidae"):
+            return "herbivore"
+        if fam in ("Accipitridae", "Falconidae", "Strigidae", "Tytonidae", "Cathartidae", "Alcedinidae"):
+            return "carnivore"
+        return "omnivore"
+    if g == "Monkeys":
+        return "omnivore"
+    if g == "Pigs and tapirs":
+        return "herbivore" if fam == "Tapiridae" else "omnivore"
+    if g in ("Amphibians", "Anteaters, sloths and other oddities", "Spiders and scorpions", "Bats"):
+        return "insectivore"
+    return "herbivore"
+
+
+def home_of(s):
+    # Bats are tank species whose "lodging" is "air": they live in an aviary only (Sharing.cs).
+    if s.get("lodging") == "air" or (s.get("flies") and not s.get("exhibit")):
+        return "aviary"
+    if s.get("group") == "Butterflies":
+        return "glasshouse"
+    if s.get("exhibit"):
+        return "aquarium" if s.get("water") or s.get("aquatic") else "terrarium"
+    if s.get("sea"):
+        return "pool"
+    return "habitat"
+
+
+HOMES = {"habitat": "Habitat", "aviary": "Aviary", "pool": "Deep pool", "aquarium": "Aquarium",
+         "terrarium": "Terrarium", "glasshouse": "Glasshouse"}
+
+
+def continents_of(s, zones):
+    text = (s.get("region", "") + " " + " ".join(zones)).lower()
+    found = [key for key, _, pattern in CONTINENTS if re.search(pattern, text)]
+    if s.get("water") == "salt" and "ocean" not in found:
+        found.append("ocean")
+    return found
+
+
+def fit(im, w, h):
+    im = im.copy()
+    im.thumbnail((w, h), Image.LANCZOS)
+    return im
+
+
+def save_webp(im, path, quality):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    im.save(path, "WEBP", quality=quality, alpha_quality=92, method=6)
+
+
+def same_picture(a, b):
+    if a.size != b.size:
+        return False
+    diff = ImageChops.difference(a, b)
+    hist = diff.convert("L").histogram()
+    changed = sum(hist[12:])
+    return changed < a.size[0] * a.size[1] * 0.004
+
+
+def main():
+    game, shots = sys.argv[1], sys.argv[2]
+    species = json.load(open(os.path.join(game, "AnimalWorld/Assets/AnimalWorld/Resources/species.json")))["species"]
+    meta = json.load(open(os.path.join(shots, "portraits.json")))
+    pictures = {}
+    for p in meta["pictures"]:
+        pictures.setdefault(p["id"], []).append(p)
+    ranges = meta["ranges"]
+    by_id = {s["id"]: s for s in species}
+    unlocks = {}
+    for s in species:
+        if s.get("requires"):
+            unlocks.setdefault(s["requires"], []).append(s["id"])
+
+    out_img = os.path.join(SITE, "img", "animals")
+    os.makedirs(os.path.join(out_img, "big"), exist_ok=True)
+    os.makedirs(os.path.join(out_img, "range"), exist_ok=True)
+
+    # The map, and the keeper the sizes are judged by.
+    earth = Image.open(os.path.join(shots, "earth.png")).convert("RGB")
+    save_webp(fit(earth, 1024, 512), os.path.join(out_img, "earth.webp"), 84)
+    keeper = pictures["keeper"][0]
+    kim = Image.open(os.path.join(shots, "keeper.png")).convert("RGBA")
+    save_webp(fit(kim, 480, 960), os.path.join(out_img, "keeper.webp"), 86)
+
+    entries = []
+    missing = []
+    for s in species:
+        sid = s["id"]
+        pics = pictures.get(sid)
+        if not pics:
+            missing.append(sid)
+            continue
+        main_pic = next(p for p in pics if p["form"] == "" and p["label"] == "male")
+        main_im = Image.open(os.path.join(shots, main_pic["file"] + ".png")).convert("RGBA")
+        thumb = fit(main_im, 480, 360)
+        save_webp(thumb, os.path.join(out_img, sid + ".webp"), 82)
+        forms = []
+        for p in pics:
+            im = main_im if p is main_pic else Image.open(os.path.join(shots, p["file"] + ".png")).convert("RGBA")
+            if p is not main_pic and same_picture(im, main_im):
+                continue
+            big = fit(im, 960, 720)
+            save_webp(big, os.path.join(out_img, "big", p["file"] + ".webp"), 82)
+            label = p["label"]
+            if label.startswith("colour:"):
+                _, cid, cname = label.split(":", 2)
+                label = cname[0].upper() + cname[1:]
+                kind = "colour"
+            else:
+                kind = label
+                label = {"male": "Male", "female": "Female", "young": "Young"}[label]
+            forms.append({
+                "k": kind, "l": label, "f": p["file"], "w": big.width, "h": big.height,
+                # The picture's own height and width in metres, as the game draws the animal.
+                "hm": round(p["h"] * p["mpp"], 4), "wm": round(p["w"] * p["mpp"], 4),
+            })
+        if len(forms) > 1 and all(f["k"] != "female" for f in forms):
+            forms[0]["l"] = "Adult"
+        rg = ranges.get(sid, {})
+        zones = rg.get("zones", [])
+        if rg.get("map"):
+            rim = lit(Image.open(os.path.join(shots, "range", sid + ".png")))
+            rim.save(os.path.join(out_img, "range", sid + ".webp"), "WEBP", lossless=True, method=6, quality=100)
+        cls = CLASS_OF.get(s["group"], "mammal")
+        if s.get("period"):
+            cls = "prehistoric"
+        needs = s.get("needs", {}) or {}
+        uses = needs.get("uses") or []
+        e = {
+            "id": sid, "n": s["displayName"], "sci": s.get("scientificName", ""), "fam": s.get("family", ""),
+            "g": s["group"], "c": cls, "b": s.get("biome") or ("sea" if s.get("water") == "salt" else "fresh" if s.get("water") else ""),
+            "r": s.get("region", ""), "st": STATUS.get(s.get("status", ""), "NE"), "stn": s.get("status") or "Not evaluated",
+            "d": s.get("description", ""), "life": s.get("lifespan"), "lifen": s.get("lifespanNote") or "",
+            "len": s.get("length"), "diet": DIET.get(diet_of(s), ""), "home": home_of(s),
+            "grp": needs.get("group") if isinstance(needs.get("group"), (int, float)) else None,
+            "uses": [USES.get(u, u) for u in uses if isinstance(u, str)],
+            "space": s.get("spacePerAnimal") or None, "app": s.get("appeal"),
+            "t": [s["tempMin"], s["tempMax"]] if "tempMin" in s and "tempMax" in s else None,
+            "water": s.get("water") or "", "esc": ESCAPE.get(s.get("escape") or "", ""),
+            "sp": SPECIAL.get(s.get("special") or "", ""), "lit": s.get("litter"),
+            "req": s.get("requires") or "", "ul": sorted(unlocks.get(sid, []), key=lambda i: by_id[i]["displayName"]),
+            "start": bool(s.get("starter")), "cr": s.get("unlockCost") or 0,
+            "per": s.get("period") or "", "lived": rg.get("lived"),
+            "map": bool(rg.get("map")), "z": zones, "co": continents_of(s, zones),
+            "fl": bool(s.get("flies")), "f": forms,
+        }
+        entries.append({k: v for k, v in e.items() if v not in (None, "", [], False) or k in ("id", "n")})
+
+    entries.sort(key=lambda e: (GROUP_ORDER.index(e["g"]) if e["g"] in GROUP_ORDER else 99, e["n"].lower()))
+    data = {
+        "keeper": {"hm": round(keeper["h"] * keeper["mpp"], 4), "wm": round(keeper["w"] * keeper["mpp"], 4),
+                   "w": kim.width, "h": kim.height},
+        "classes": [[c, label] for c, label, _ in CLASSES],
+        "groups": GROUP_ORDER,
+        "continents": [[k, label] for k, label, _ in CONTINENTS],
+        "homes": [[k, v] for k, v in HOMES.items()],
+        "species": entries,
+    }
+    with open(os.path.join(SITE, "animals", "data.json"), "w") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+
+    # The cards, written into the page so it reads without JavaScript.
+    cards = []
+    for e in entries:
+        thumb = Image.open(os.path.join(out_img, e["id"] + ".webp"))
+        cards.append(
+            '<li class="sp" data-id="{id}" data-c="{c}"><a href="#{id}" class="sp__link">'
+            '<span class="sp__art sp__art--{b}"><img src="../img/animals/{id}.webp" width="{w}" height="{h}" loading="lazy" alt=""></span>'
+            '<span class="sp__name">{n}</span><span class="sp__sci">{sci}</span>'
+            '<span class="sp__st st st--{stl}" title="{stn}">{st}</span></a></li>'.format(
+                id=e["id"], c=e["c"], b=e.get("b") or "none", w=thumb.width, h=thumb.height, n=html.escape(e["n"]),
+                sci=html.escape(e.get("sci", "")), st=e["st"], stl=e["st"].lower(), stn=html.escape(e["stn"])))
+    page = os.path.join(SITE, "animals", "index.html")
+    text = open(page).read()
+    text = re.sub(r"(<!-- cards -->).*?(<!-- /cards -->)", lambda m: m.group(1) + "\n" + "\n".join(cards) + "\n" + m.group(2),
+                  text, flags=re.S)
+    text = re.sub(r'data-total="\d+"', 'data-total="%d"' % len(entries), text)
+    text = re.sub(r"<!-- total -->\d+<!-- /total -->", "<!-- total -->%d<!-- /total -->" % len(entries), text)
+    open(page, "w").write(text)
+    print("%d species, %d pictures; no pictures for: %s" % (len(entries), sum(len(e["f"]) for e in entries),
+                                                             ", ".join(missing) or "none"))
+
+
+if __name__ == "__main__":
+    main()

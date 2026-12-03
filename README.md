@@ -16,6 +16,22 @@ with the custom domain in `CNAME`.
   `prefers-reduced-motion` nothing moves and videos stay on their posters.
 - The prehistoric section shows a placeholder until there is footage of the dinosaurs.
 - `404.html`: shown for any missing page; it uses root paths (`/styles.css`) because it is served at any URL.
+- `animals/`: the field guide, a card for every species and a page for each (opened in place, linked as
+  `animals/#lion`). `animals.css` and `animals.js` are its own; it also loads `../styles.css`. The cards are written
+  into `index.html` by the generator, so the list reads without JavaScript; `data.json` holds the rest.
+- `img/animals/`: the guide's pictures, drawn by the game: `<id>.webp` for the cards, `big/<id>[_form].webp` for the
+  pages (female, young and named colour forms where they differ), `range/<id>.webp` for the range maps (laid over
+  `earth.webp`), and `keeper.webp` for the size comparisons.
+
+To redraw the guide after the animals change: build the game (`tools/shot.sh` builds it), then
+
+    AnimalWorld/Builds/Mac/AnimalWorld.app/Contents/MacOS/AnimalWorld -screen-fullscreen 0 -portraits /tmp/portraits
+    python3 tools/animals.py ~/Documents/repos/animal-world /tmp/portraits     # needs Pillow
+
+The first is the game's `-portraits` flag (`ZooGame.Portraits.cs`): every species on the encyclopedia's stage, drawn over
+black and over white and cut out from the difference, plus each range lit on the globe's map. It takes about a minute.
+The second writes `animals/data.json`, the cards and the WebP pictures. Hybrids and legends are left out: the game keeps
+them for players to find.
 
 To preview: `python3 -m http.server 8765` here, then open http://localhost:8765.
 

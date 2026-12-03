@@ -260,6 +260,14 @@ p { margin: 0; }
 .tick--pre::before { background: var(--red); }
 .tick b { font-weight: 800; }
 .tick i { color: var(--ink-soft); font-weight: 600; font-size: 15px; }
+.tick a { display: inline-flex; align-items: baseline; gap: 8px; color: inherit; text-decoration: none; }
+.tick:has(a:hover) { background: var(--sand); }
+.tick a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.ticker__more {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 18px;
+  margin-top: 26px; padding: 0 16px; text-align: center; color: var(--ink-soft);
+}
+.stat__label a { color: var(--ink); font-weight: 800; }
 
 /* ---------- Features ---------- */
 .features { max-width: var(--wrap); margin: 0 auto; padding: 100px var(--gutter) 40px; display: grid; gap: clamp(80px, 10vw, 130px); }
