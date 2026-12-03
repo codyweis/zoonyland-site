@@ -19,13 +19,21 @@ with the custom domain in `CNAME`.
 - `animals/`: the field guide, a card for every species and a page for each (opened in place, linked as
   `animals/#lion`). `animals.css` and `animals.js` are its own; it also loads `../styles.css`. The cards are written
   into `index.html` by the generator, so the list reads without JavaScript; `data.json` holds the rest.
-- `herd.js` (both pages): the Animals button in the header, whose window changes animal every few seconds, and the
-  way into the guide. A link marked `data-herd` sends a dust cloud across the page with a herd running behind it; the
+- `herd.js` (both pages): the Animals button in the header and Meet the animals on the home page, whose windows change
+  animal every few seconds, and the way into the guide. A link marked `data-herd` sends a dust cloud across the page with a herd running behind it; the
   guide's head script covers the page from its first paint and `herd.js` runs the herd off it, the dust uncovering the
   guide. With `prefers-reduced-motion` the links just go.
 - `img/animals/`: the guide's pictures, drawn by the game: `<id>.webp` for the cards, `big/<id>[_form].webp` for the
   pages (female, young and named colour forms where they differ), `range/<id>.webp` for the range maps (laid over
   `earth.webp`), and `keeper.webp` for the size comparisons.
+
+When only the animals' facts change (care sheets, the Tree of Life, descriptions), the pictures can stay:
+
+    python3 tools/animals.py ~/Documents/repos/animal-world     # keeps the pictures and ranges in data.json
+
+The care sheets and the Tree of Life are worded as the game words them: `tools/animals.py` follows `ZooSim.Care.cs`
+(company, breeding) and `ZooSim.TreeOfLife.cs` (each family in the order its species open), and reads the class, order
+and family names from `Taxonomy.cs` and `Taxonomy.Families.cs`. If those rules change in the game, change them here too.
 
 To redraw the guide after the animals change: build the game (`tools/shot.sh` builds it), then
 

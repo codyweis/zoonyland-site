@@ -48,7 +48,8 @@
     D.species.forEach(function (s, i) {
       s.i = i;
       byId[s.id] = s;
-      s.key = [s.n, s.sci, s.fam, s.g].join(' ').toLowerCase();
+      var row = D.tree.rows[s.row];
+      s.key = [s.n, s.sci, s.fam, s.g, row ? row[0] + ' ' + D.tree.orders[row[2]][0] : ''].join(' ').toLowerCase();
       if (s.app > maxAppeal) maxAppeal = s.app;
     });
     D.classLabel = {};
@@ -328,45 +329,15 @@
     // Facts.
     var facts = $('.panel--facts .facts');
     facts.textContent = '';
-    row(facts, 'Family', s.fam);
-    row(facts, 'Length', s.len ? metres(s.len) : '');
-    row(facts, 'Lifespan', s.life ? s.life + ' years' + (s.lifen ? ' (' + (s.lifen === 'estimate' ? 'estimate' : 'unverified') + ')' : '') : '');
-    row(facts, 'Diet', s.diet);
-    row(facts, s.c === 'bird' ? 'Eggs at a time' : 'Young at a time', s.lit ? String(s.lit) : '');
-    row(facts, 'Habit', s.sp);
-    row(facts, 'Status', s.stn);
+    stat(facts, 'Family', s.fam);
+    stat(facts, 'Length', s.len ? metres(s.len) : '');
+    stat(facts, 'Lifespan', s.life ? s.life + ' years' + (s.lifen ? ' (' + (s.lifen === 'estimate' ? 'estimate' : 'unverified') + ')' : '') : '');
+    stat(facts, 'Diet', s.diet);
+    stat(facts, 'Habit', s.sp);
+    stat(facts, 'Status', s.stn);
 
-    // In the zoo.
-    var zoo = $('.panel--zoo .facts');
-    zoo.textContent = '';
-    row(zoo, 'Lives in', D.homeLabel[s.home]);
-    row(zoo, 'Biome', BIOMES[s.b] || '');
-    row(zoo, 'Group', s.grp ? s.grp + ' or more' : '');
-    row(zoo, 'Uses', (s.uses || []).join(', '));
-    row(zoo, 'Water', s.water ? s.water.charAt(0).toUpperCase() + s.water.slice(1) + ' water' : '');
-    row(zoo, 'Temperature', s.t ? s.t[0] + ' to ' + s.t[1] + ' °C' : '');
-    row(zoo, 'Escapes', s.esc);
-    if (s.app) {
-      var pips = el('span', 'pips');
-      var on = Math.max(1, Math.round(s.app / maxAppeal * 5));
-      for (var i = 0; i < 5; i++) pips.appendChild(el('i', i < on ? 'on' : ''));
-      pips.setAttribute('aria-label', on + ' of 5');
-      row(zoo, 'Guest appeal', pips);
-    }
-
-    // Tree of Life.
-    var tree = $('.tree');
-    tree.textContent = '';
-    var dl = el('dl', 'tree');
-    if (s.start) row(dl, 'Unlocked', 'Available from the start');
-    else if (s.req && byId[s.req]) row(dl, 'Unlocked from', mini(byId[s.req]));
-    if (s.ul && s.ul.length) {
-      var dd = document.createDocumentFragment();
-      s.ul.forEach(function (id) { if (byId[id]) dd.appendChild(mini(byId[id])); });
-      row(dl, 'Leads to', dd);
-    }
-    if (!dl.childNodes.length) row(dl, 'Unlocked', 'Through the Tree of Life');
-    tree.replaceWith(dl);
+    careSheet(s);
+    treeOf(s);
     $('.dex__prev').hidden = $('.dex__next').hidden = order.indexOf(s.id) < 0 || order.length < 2;
   }
 
@@ -384,6 +355,185 @@
     img.alt = s.n + (s.f.length > 1 ? ', ' + f.l.toLowerCase() : '');
     $$('.dex__forms .chipbtn').forEach(function (b, j) { b.setAttribute('aria-pressed', String(j === i)); });
     if (!first) layoutSize();
+  }
+
+  /* ---------- The care sheet (the game's ZooSim.Care.cs) ---------- */
+  var NATURES = [['bold', 'Bold', 'Comes to the front.'], ['steady', 'Steady', 'Does not mind being watched.'],
+    ['wary', 'Wary', 'Wants cover to go behind when many watch.'], ['shy', 'Shy', 'Needs cover, and suffers in front of a crowd.']];
+  var COLD = -40, HOT = 45;   // the climate bar's ends, in Celsius
+
+  function careSheet(s) {
+    var box = $('.care');
+    box.textContent = '';
+    if (s.note) {
+      var note = el('figure', 'care__note');
+      var who = el('figcaption', 'care__who', "Keeper's note");
+      if (s.est) who.appendChild(el('span', 'care__est', s.c === 'prehistoric' ? 'from the fossils and its living relatives' : 'an estimate'));
+      note.appendChild(who);
+      note.appendChild(el('blockquote', null, s.note));
+      box.appendChild(note);
+    }
+    var grid = el('div', 'care__grid');
+    box.appendChild(grid);
+
+    if (s.cmp) {
+      var company = tile(grid, 'Company');
+      company.appendChild(el('p', 'care__big', s.cmp[0]));
+      s.cmp[1].forEach(function (line) { company.appendChild(el('p', 'care__line', line)); });
+    }
+
+    if (s.nat) {
+      var nature = tile(grid, 'Nature');
+      var scale = el('div', 'scale');
+      scale.setAttribute('role', 'img');
+      NATURES.forEach(function (n) {
+        var step = el('span', n[0] === s.nat ? 'is-on' : '', n[1]);
+        scale.appendChild(step);
+        if (n[0] === s.nat) {
+          scale.setAttribute('aria-label', n[1] + ', on a scale from bold to shy');
+          nature.appendChild(scale);
+          nature.appendChild(el('p', 'care__line', n[2]));
+        }
+      });
+    }
+
+    // Weather for an animal outdoors; a tank's own climate for one kept in a house.
+    if (s.t && !s.aq) {
+      var climate = tile(grid, s.ex ? 'Climate' : 'Weather');
+      climate.appendChild(thermo(s.t));
+      climate.appendChild(el('p', 'care__line', (s.ex ? 'Kept at ' : 'Comfortable at ') + s.t[0] + ' to ' + s.t[1] + '\u00a0°C (' +
+        fahrenheit(s.t[0]) + ' to ' + fahrenheit(s.t[1]) + '\u00a0°F)'));
+      if (s.hum || s.cov || s.bask) {
+        var dl = el('dl', 'facts facts--small');
+        row(dl, 'Humidity', s.hum ? 'At least ' + s.hum + '%' : '');
+        row(dl, 'Cover', s.cov ? 'Plants or hides over ' + s.cov + '% of the floor' : '');
+        row(dl, 'Basking', s.bask ? 'A rock under a heat lamp' : '');
+        climate.appendChild(dl);
+      }
+    }
+
+    var home = tile(grid, 'Where it is kept');
+    var hl = el('dl', 'facts facts--small');
+    row(hl, 'Lives in', D.homeLabel[s.home] + (s.water ? ', ' + s.water + ' water' : ''));
+    row(hl, 'Room', s.space && !s.ex ? s.space + ' m² each' : '');
+    row(hl, 'Uses', (s.uses || []).join(', '));
+    row(hl, 'Escapes', s.esc);
+    if (s.app) {
+      var pips = el('span', 'pips');
+      var on = Math.max(1, Math.round(s.app / maxAppeal * 5));
+      for (var i = 0; i < 5; i++) pips.appendChild(el('i', i < on ? 'on' : ''));
+      pips.setAttribute('aria-label', on + ' of 5');
+      row(hl, 'Guest appeal', pips);
+    }
+    home.appendChild(hl);
+
+    if (s.eats && s.eats.length) {
+      var food = tile(grid, 'Fed on');
+      var chips = el('p', 'care__food');
+      s.eats.forEach(function (f) { chips.appendChild(el('span', 'tag', f.charAt(0).toUpperCase() + f.slice(1))); });
+      food.appendChild(chips);
+    }
+
+    if (s.br) {
+      var young = tile(grid, 'Breeding');
+      var bl = el('dl', 'facts facts--small');
+      row(bl, 'Breeds from', s.br.from || '');
+      row(bl, 'Young', s.br.y ? s.br.y + ' at a time' : '');
+      row(bl, 'How often', !s.br.gap ? '' : /^1 /.test(s.br.gap) ? 'About once a ' + s.br.gap.slice(2) : 'About every ' + s.br.gap);
+      row(bl, laysEggs(s) ? 'Eggs hatch in' : bornOf(s) ? 'Carried' : 'Born or hatched in', s.br.after || '');
+      young.appendChild(bl);
+    }
+  }
+
+  function tile(grid, title) {
+    var t = el('section', 'care__tile');
+    t.appendChild(el('h4', null, title));
+    grid.appendChild(t);
+    return t;
+  }
+
+  function fahrenheit(c) { return Math.round(c * 9 / 5 + 32); }
+
+  // A bar from cold to hot, the comfortable part of it drawn in.
+  function thermo(t) {
+    var bar = el('div', 'thermo');
+    bar.setAttribute('aria-hidden', 'true');
+    var at = function (c) { return Math.max(0, Math.min(100, (c - COLD) / (HOT - COLD) * 100)); };
+    var band = el('i', 'thermo__band');
+    band.style.left = at(t[0]) + '%';
+    band.style.width = Math.max(2, at(t[1]) - at(t[0])) + '%';
+    bar.appendChild(band);
+    [-20, 0, 20, 40].forEach(function (c) {
+      var tick = el('b', 'thermo__tick', c + '°');
+      tick.style.left = at(c) + '%';
+      bar.appendChild(tick);
+    });
+    return bar;
+  }
+
+  // Its class on the Tree of Life: mammals carry their young (but for the platypus and echidnas); birds sit on eggs.
+  function classOf(s) { var r = D.tree.rows[s.row]; return r ? D.tree.classes[D.tree.orders[r[2]][2]][0] : ''; }
+  function laysEggs(s) { return classOf(s) === 'birds' || /^(Ornithorhynchidae|Tachyglossidae)$/.test(s.fam || ''); }
+  function bornOf(s) { return classOf(s) === 'mammals'; }
+
+  /* ---------- The Tree of Life (the game's ZooSim.TreeOfLife.cs) ---------- */
+  function inSentence(name) {
+    // "Cats" as "cats", but "Old World monkeys" as it is.
+    return / [A-Z]/.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1);
+  }
+
+  function treeOf(s) {
+    var box = $('.tree');
+    box.textContent = '';
+    var r = D.tree.rows[s.row];
+    if (!r) return;
+    var ord = D.tree.orders[r[2]], cls = D.tree.classes[ord[2]];
+    var path = el('p', 'tree__path');
+    path.appendChild(el('span', null, cls[1]));
+    path.appendChild(el('span', null, ord[0]));
+    var fam = el('span', 'tree__fam', r[0]);
+    if (r[1] && r[1] !== r[0]) fam.appendChild(el('i', null, ' ' + r[1]));
+    path.appendChild(fam);
+    box.appendChild(path);
+
+    var dl = el('dl', 'facts');
+    var open;
+    if (s.gate === 's') open = 'From the start';
+    else if (s.gate === 'c') open = "Never sold: it comes up a refuge's fresh water each late summer";
+    else if (s.gate === 'f') open = 'First of its family';
+    else if (typeof s.gate === 'number') open = 'With ' + s.gate + ' know-how in ' + inSentence(r[0]);
+    else if (s.gate === 'r') {
+      open = el('span', 'tree__when');
+      if (s.rel && byId[s.rel]) {
+        open.appendChild(el('span', null, 'When'));
+        open.appendChild(mini(byId[s.rel]));
+        open.appendChild(el('span', null, 'is at gold in one track'));
+      } else open.textContent = 'When its living relative is at gold in one track';
+    }
+    row(dl, 'Opens', open);
+    box.appendChild(dl);
+
+    if (r[3].length > 1) {
+      box.appendChild(el('h4', 'tree__h', r[3].length + ' in its family, in the order they open'));
+      var list = el('div', 'tree__row');
+      r[3].forEach(function (id) {
+        if (!byId[id]) return;
+        var m = mini(byId[id]);
+        if (id === s.id) { m.classList.add('is-here'); m.setAttribute('aria-current', 'true'); }
+        list.appendChild(m);
+      });
+      box.appendChild(list);
+    }
+    box.appendChild(el('p', 'tree__note', 'Know-how is the mastery earned with the animals you keep, counted by family, order and class.'));
+  }
+
+  // A fact in the strip under the map: its label over it.
+  function stat(dl, label, value) {
+    if (value == null || value === '') return;
+    var pair = el('div');
+    pair.appendChild(el('dt', null, label));
+    pair.appendChild(el('dd', null, value));
+    dl.appendChild(pair);
   }
 
   function row(dl, label, value) {

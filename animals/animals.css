@@ -234,7 +234,10 @@
 .dex__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 20px 20px 24px; }
 .panel { min-width: 0; background: var(--paper); border: var(--line); border-radius: 18px; box-shadow: var(--lip-sm); padding: 16px 18px 18px; }
 .panel h3 { font-size: 23px; margin-bottom: 12px; }
-.panel--tree { grid-column: 1 / -1; }
+.panel--facts, .panel--care, .panel--tree { grid-column: 1 / -1; }
+.facts.facts--strip { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px 18px; }
+.facts--strip dt { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 2px; }
+.facts--strip dd { font-weight: 700; }
 .map { position: relative; aspect-ratio: 2 / 1; border: 3px solid var(--ink); border-radius: 12px; overflow: hidden; background: #2b6aa9; }
 .map img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .map__range { filter: drop-shadow(0 0 1px #3b2f2a) drop-shadow(0 0 0.5px #3b2f2a); }
@@ -263,9 +266,52 @@
 .pips i { width: 14px; height: 14px; border-radius: 4px; border: 2px solid var(--ink); background: var(--paper); }
 .pips i.on { background: var(--gold); }
 
-.tree { display: grid; grid-template-columns: max-content 1fr; gap: 12px 16px; align-items: center; font-size: 16px; margin: 0; }
-.tree dt { font-weight: 800; color: var(--ink-soft); }
-.tree dd { margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+/* The care sheet: the keeper's note, then a tile for each part of it. */
+.care__note { margin: 0 0 14px; padding: 12px 16px 14px; background: #fdf0cf; border: 2px solid var(--ink); border-radius: 14px; }
+.care__who { font: 800 13px/1.3 var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+.care__est { margin-left: 6px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+.care__est::before { content: "· "; }
+.care__note blockquote { margin: 4px 0 0; font: 700 18px/1.45 var(--body); text-wrap: pretty; }
+.care__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.care__tile { min-width: 0; padding: 12px 14px 14px; background: var(--cream); border: 2px solid var(--ink); border-radius: 14px; }
+.care__tile h4 { font: 800 13px/1.3 var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 8px; }
+.care__big { font: 700 26px/1.1 var(--display); margin-bottom: 6px; }
+.care__line { font-size: 15px; line-height: 1.45; text-wrap: pretty; }
+.care__line + .care__line { margin-top: 2px; }
+.care__food { display: flex; flex-wrap: wrap; gap: 6px; }
+.care__food .tag { font-size: 14px; background: #fff; }
+.facts--small { font-size: 15px; gap: 6px 12px; }
+.facts--small + .facts--small, .care__line + .facts--small { margin-top: 10px; }
+
+/* Bold to shy, its own nature lit. */
+.scale { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 10px; border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; }
+.scale span { padding: 7px 2px 6px; text-align: center; font: 800 13px/1 var(--body); color: var(--ink-soft); background: #fff; }
+.scale span + span { border-left: 2px solid var(--ink); }
+.scale span.is-on { background: var(--gold); color: var(--ink); }
+
+/* Cold to hot, the temperatures it is comfortable at drawn in. */
+.thermo {
+  position: relative; height: 18px; margin: 4px 0 26px; border: 2px solid var(--ink); border-radius: 9px;
+  background: linear-gradient(90deg, #cfe4f3, #eef3ee 50%, #f6dcc4);
+}
+.thermo__band {
+  position: absolute; top: -2px; bottom: -2px; border: 2px solid var(--ink); border-radius: 9px;
+  background: linear-gradient(90deg, #7fb7de, #8fcd6e 50%, #f2a65a);
+}
+.thermo__tick { position: absolute; top: 100%; margin-top: 4px; translate: -50% 0; font: 700 12px/1 var(--body); color: var(--ink-soft); }
+.thermo__tick::before { content: ""; position: absolute; left: 50%; top: -6px; width: 2px; height: 4px; background: var(--ink-soft); }
+
+/* Tree of Life: class, order and family, then the family in the order its species open. */
+.tree__path { display: flex; flex-wrap: wrap; align-items: baseline; row-gap: 4px; font: 800 17px/1.3 var(--body); margin-bottom: 12px; }
+.tree__path span + span::before { content: "\203A"; margin: 0 9px; color: var(--ink-soft); }
+.tree__fam i { font-weight: 600; color: var(--ink-soft); }
+.tree .facts { align-items: center; }
+.tree__when { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tree__h { font: 800 13px/1.3 var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); margin: 16px 0 8px; }
+.tree__row { display: flex; flex-wrap: wrap; gap: 8px; }
+.tree__row .mini { font-size: 14px; }
+.mini.is-here { background: var(--gold); }
+.tree__note { margin-top: 14px; font-size: 14px; line-height: 1.45; color: var(--ink-soft); }
 .mini {
   display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink);
   font: 800 15px/1.1 var(--body); background: var(--cream); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink);
@@ -293,6 +339,7 @@
   .cls { grid-template-columns: 52px 1fr; grid-template-rows: auto auto; row-gap: 2px; padding: 6px 10px 6px 6px; }
   .cls__art { width: 52px; height: 40px; grid-row: 1 / 3; }
   .cls__n { font-size: 18px; }
+  .care__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) {
   .finder { position: static; }
@@ -326,8 +373,14 @@
   .sp__sci { font-size: 13px; padding: 0 10px 12px; }
   .sp__st { top: 7px; right: 7px; }
   .dex__intro { padding: 24px 18px 20px; }
-  .facts, .tree { grid-template-columns: 1fr; gap: 2px 0; }
-  .facts dd, .tree dd { margin-bottom: 8px; }
+  .facts { grid-template-columns: 1fr; gap: 2px 0; }
+  .facts dd { margin-bottom: 8px; }
+  .facts--small { grid-template-columns: max-content 1fr; gap: 6px 12px; }
+  .facts.facts--strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+  .facts--strip dd { margin-bottom: 0; }
+  .facts--small dd { margin-bottom: 0; }
+  .care__grid { grid-template-columns: 1fr; }
+  .care__note blockquote { font-size: 17px; }
   .size { height: 180px; }
 }
 @media (prefers-reduced-motion: reduce) {

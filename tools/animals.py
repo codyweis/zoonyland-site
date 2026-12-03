@@ -3,6 +3,7 @@
 
 Usage:
   python3 tools/animals.py <game repo> <portraits folder>
+  python3 tools/animals.py <game repo>          facts only: keeps the pictures, forms and ranges already in data.json
 
 <game repo> is the Animal World checkout (its species list is read from
 AnimalWorld/Assets/AnimalWorld/Resources/species.json). <portraits folder> is what the built game writes with
@@ -148,6 +149,165 @@ HOMES = {"habitat": "Habitat", "aviary": "Aviary", "pool": "Deep pool", "aquariu
          "terrarium": "Terrarium", "glasshouse": "Glasshouse"}
 
 
+# ---------- Care sheets: the game's own words (Sim/ZooSim.Care.cs, ZooSim.Terrain.cs, ZooSim.Ageing.cs) ----------
+
+GROUP_MOST = SMALL_GROUP = 4
+
+
+def usual_group(s):
+    """ZooSim.UsualGroup: the usual for a species' group, where neither its entry nor its care sheet says."""
+    g = s.get("group")
+    if g in ("Antelope and giraffes", "Horses and camels", "Cattle, sheep and goats", "Deer", "Apes", "Monkeys", "Lemurs"):
+        return 3
+    return 2 if g == "Dogs and hyenas" else 1
+
+
+def group_size(s):
+    """ZooSim.GroupSize: the fewest of its kind it is content with."""
+    n = (s.get("needs") or {}).get("group") or 0
+    if not n and (s.get("schoolMin") or 0) > 1:
+        n = s["schoolMin"]  # Husbandry.Complete
+    if n > 0:
+        return int(n)
+    usual, care = usual_group(s), s.get("care") or {}
+    if care.get("company") and care.get("groupMin", 0) > 0:
+        return min(care["groupMin"], usual if usual > 1 else GROUP_MOST)
+    return usual
+
+
+def company(s):
+    """ZooSim.CompanyWords, as a word and its lines: ["Harem", ["2 or more together.", "Up to 2 grown males to a group.", ...]]."""
+    care = s.get("care") or {}
+    least = group_size(s)
+    if not care.get("company"):
+        return None
+    word = care["company"][0].upper() + care["company"][1:]
+    most = care["groupMax"] if 0 < care.get("groupMax", 0) <= SMALL_GROUP else 0
+    lines = []
+    if care["company"] == "solitary":
+        lines.append("Up to %d together." % most if most > 1 else "Several get on." if most != 1
+                     else "One to a habitat; a pair kept to breed get on a little less well.")
+    elif most > 0 and most <= least:
+        lines.append("%d together." % least if least > 1 else "")
+    elif most > 0:
+        lines.append("%d to %d together." % (least, most))
+    elif least > 1:
+        lines.append("%d or more together." % least)
+    if care["company"] != "solitary":
+        m, f = care.get("malesMax", 0), care.get("femalesMax", 0)
+        if m > 0:
+            lines.append("One grown male to a group." if m == 1 else "Up to %d grown males to a group." % m)
+        if f > 0:
+            lines.append("One grown female to a group." if f == 1 else "Up to %d grown females to a group." % f)
+        if care.get("bachelors") and m > 0:
+            lines.append("Spare males live together.")
+    return [word, [l for l in lines if l]]
+
+
+def age_words(years):
+    """ZooSim.AgeWords: "8 months", "1 year", "18 months", "12 years"."""
+    if years < 2:
+        months = max(1, int(round(years * 12 + 1e-9)))
+        return "1 year" if months == 12 else "1 month" if months == 1 else "%d months" % months
+    return "%d years" % int(years)
+
+
+def span_words(days):
+    """ZooSim.SpanWords: "12 days", "3 months"."""
+    return "%d days" % max(1, int(round(days))) if days < 45 else "%d months" % max(2, int(round(days / 30.4)))
+
+
+def breeding(s):
+    """ZooSim.LifeWords, in parts: when it breeds from, how many young, how often, and after how long."""
+    care = s.get("care") or {}
+    if not care.get("company"):
+        return None
+    b = {}
+    if care.get("maturity", 0) > 0:
+        b["from"] = age_words(care["maturity"])
+    lo, hi = care.get("litterMin", 0), care.get("litterMax", 0)
+    if hi > 0:
+        b["y"] = ("One" if lo == 1 else str(lo)) if lo == hi else "%d to %d" % (lo, hi)
+        if care.get("birthGap", 0) > 0:
+            b["gap"] = age_words(care["birthGap"])
+        if care.get("gestation", 0) > 0:
+            b["after"] = span_words(care["gestation"])
+    return b
+
+
+# ---------- The Tree of Life (Sim/Taxonomy.cs, Taxonomy.Families.cs, ZooSim.TreeOfLife.cs) ----------
+
+def taxonomy(game):
+    sim = os.path.join(game, "AnimalWorld/Assets/AnimalWorld/Sim")
+    tax = open(os.path.join(sim, "Taxonomy.cs")).read()
+    fams = open(os.path.join(sim, "Taxonomy.Families.cs")).read()
+    classes = re.findall(r'Class\("(\w+)", "([^"]+)"', tax)
+    orders = re.findall(r'Order\("(\w+)", "([^"]+)", "([^"]+)", "(\w+)"', tax)
+    families = {f: (row, name, latin) for f, row, name, latin in
+                re.findall(r'\("(\w+)", "(\w+)", "([^"]+)", "([^"]+)"\)', fams)}
+    return classes, orders, families
+
+
+def step_for(cost, tiers):
+    """ZooSim.StepFor: a species' know-how step from its old price and its old parent's mastery."""
+    step = {0: 1, 1: 1, 2: 1, 3: 2, 4: 3, 5: 4, 6: 6, 7: 8}.get(cost, min(12, cost + 1))
+    if tiers >= 3:
+        step += 1
+    return min(12, step)
+
+
+def tree(species, game):
+    """ZooSim.EnsureTreeIndex: each order's rows (a family, or a few shown together), their species in the order they open,
+    and what each species needs. Returns the tree for data.json and {id: [row, gate]}, gate being "s" (from the start),
+    "f" (the first of its family), a number (know-how in its family), "r" (a prehistoric animal: its relative at gold) or
+    "c" (comes on its own, never bought)."""
+    classes, orders, families = taxonomy(game)
+    order_at = {o[0]: i for i, o in enumerate(orders)}
+    class_at = {c[0]: i for i, c in enumerate(classes)}
+    rows_of = [[] for _ in orders]
+    rows = {}
+    for i, s in enumerate(species):
+        o = order_at.get(s.get("order"))
+        if o is None:
+            continue
+        key, name, latin = families.get(s.get("family"), (s.get("family", ""),) * 3)
+        key = orders[o][0] + "/" + key
+        if key not in rows:
+            rows[key] = {"name": name, "latin": latin, "order": o, "sp": []}
+            rows_of[o].append(rows[key])
+        rows[key]["sp"].append((i, s))
+    out_rows, place = [], {}
+    for lst in rows_of:
+        for row in lst:
+            fossil = lambda s: bool(s.get("period"))
+            row["sp"].sort(key=lambda p: (fossil(p[1]), 0 if fossil(p[1]) else p[1].get("unlockCost", 0),
+                                          0 if fossil(p[1]) else p[1].get("requiresTiers", 0), p[0]))
+            index = len(out_rows)
+            reach, last, first_done, ids = 0, 1, False, []
+            for _, s in row["sp"]:
+                if fossil(s):
+                    gate = "r"
+                elif not first_done:
+                    first_done, gate = True, "f"
+                else:
+                    last = max(1, min(reach, max(last, step_for(s.get("unlockCost", 0), s.get("requiresTiers", 0)))))
+                    gate = last
+                if not fossil(s):
+                    reach += 6 if s.get("exhibit") else 9  # ZooSim.MostTiers
+                if s.get("comes"):
+                    gate = "c"
+                elif s.get("starter"):
+                    gate = "s"
+                place[s["id"]] = [index, gate]
+                if not s.get("comes"):
+                    ids.append(s["id"])
+            out_rows.append([row["name"], row["latin"], row["order"], ids])
+    data = {"classes": [[c[0], c[1]] for c in classes],
+            "orders": [[o[1], o[2], class_at.get(o[3], 0)] for o in orders],
+            "rows": out_rows}
+    return data, place
+
+
 def continents_of(s, zones):
     text = (s.get("region", "") + " " + " ".join(zones)).lower()
     found = [key for key, _, pattern in CONTINENTS if re.search(pattern, text)]
@@ -177,67 +337,53 @@ def same_picture(a, b):
 
 
 def main():
-    game, shots = sys.argv[1], sys.argv[2]
+    game, shots = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else None)
     species = json.load(open(os.path.join(game, "AnimalWorld/Assets/AnimalWorld/Resources/species.json")))["species"]
-    meta = json.load(open(os.path.join(shots, "portraits.json")))
-    pictures = {}
-    for p in meta["pictures"]:
-        pictures.setdefault(p["id"], []).append(p)
-    ranges = meta["ranges"]
-    by_id = {s["id"]: s for s in species}
-    unlocks = {}
-    for s in species:
-        if s.get("requires"):
-            unlocks.setdefault(s["requires"], []).append(s["id"])
+    tree_data, places = tree(species, game)
+    if shots:
+        meta = json.load(open(os.path.join(shots, "portraits.json")))
+        pictures = {}
+        for p in meta["pictures"]:
+            pictures.setdefault(p["id"], []).append(p)
+        ranges = meta["ranges"]
+    else:
+        # Facts only: the pictures and ranges drawn last time.
+        before = json.load(open(os.path.join(SITE, "animals", "data.json")))
+        drawn = {e["id"]: e for e in before["species"]}
+        ranges = {i: {"zones": e.get("z", []), "map": e.get("map", False), "lived": e.get("lived")} for i, e in drawn.items()}
 
     out_img = os.path.join(SITE, "img", "animals")
-    os.makedirs(os.path.join(out_img, "big"), exist_ok=True)
-    os.makedirs(os.path.join(out_img, "range"), exist_ok=True)
-
-    # The map, and the keeper the sizes are judged by.
-    earth = Image.open(os.path.join(shots, "earth.png")).convert("RGB")
-    save_webp(fit(earth, 1024, 512), os.path.join(out_img, "earth.webp"), 84)
-    keeper = pictures["keeper"][0]
-    kim = Image.open(os.path.join(shots, "keeper.png")).convert("RGBA")
-    save_webp(fit(kim, 480, 960), os.path.join(out_img, "keeper.webp"), 86)
+    if shots:
+        os.makedirs(os.path.join(out_img, "big"), exist_ok=True)
+        os.makedirs(os.path.join(out_img, "range"), exist_ok=True)
+        # The map, and the keeper the sizes are judged by.
+        earth = Image.open(os.path.join(shots, "earth.png")).convert("RGB")
+        save_webp(fit(earth, 1024, 512), os.path.join(out_img, "earth.webp"), 84)
+        keeper = pictures["keeper"][0]
+        kim = Image.open(os.path.join(shots, "keeper.png")).convert("RGBA")
+        save_webp(fit(kim, 480, 960), os.path.join(out_img, "keeper.webp"), 86)
+        keeper_data = {"hm": round(keeper["h"] * keeper["mpp"], 4), "wm": round(keeper["w"] * keeper["mpp"], 4),
+                       "w": kim.width, "h": kim.height}
+    else:
+        keeper_data = before["keeper"]
 
     entries = []
     missing = []
     for s in species:
         sid = s["id"]
-        pics = pictures.get(sid)
-        if not pics:
-            missing.append(sid)
-            continue
-        main_pic = next(p for p in pics if p["form"] == "" and p["label"] == "male")
-        main_im = Image.open(os.path.join(shots, main_pic["file"] + ".png")).convert("RGBA")
-        thumb = fit(main_im, 480, 360)
-        save_webp(thumb, os.path.join(out_img, sid + ".webp"), 82)
-        forms = []
-        for p in pics:
-            im = main_im if p is main_pic else Image.open(os.path.join(shots, p["file"] + ".png")).convert("RGBA")
-            if p is not main_pic and same_picture(im, main_im):
+        if not shots:
+            if sid not in drawn:
+                missing.append(sid)
                 continue
-            big = fit(im, 960, 720)
-            save_webp(big, os.path.join(out_img, "big", p["file"] + ".webp"), 82)
-            label = p["label"]
-            if label.startswith("colour:"):
-                _, cid, cname = label.split(":", 2)
-                label = cname[0].upper() + cname[1:]
-                kind = "colour"
-            else:
-                kind = label
-                label = {"male": "Male", "female": "Female", "young": "Young"}[label]
-            forms.append({
-                "k": kind, "l": label, "f": p["file"], "w": big.width, "h": big.height,
-                # The picture's own height and width in metres, as the game draws the animal.
-                "hm": round(p["h"] * p["mpp"], 4), "wm": round(p["w"] * p["mpp"], 4),
-            })
-        if len(forms) > 1 and all(f["k"] != "female" for f in forms):
-            forms[0]["l"] = "Adult"
+            forms = drawn[sid]["f"]
+        else:
+            forms = draw(s, pictures.get(sid), shots, out_img)
+            if forms is None:
+                missing.append(sid)
+                continue
         rg = ranges.get(sid, {})
         zones = rg.get("zones", [])
-        if rg.get("map"):
+        if shots and rg.get("map"):
             rim = lit(Image.open(os.path.join(shots, "range", sid + ".png")))
             rim.save(os.path.join(out_img, "range", sid + ".webp"), "WEBP", lossless=True, method=6, quality=100)
         cls = CLASS_OF.get(s["group"], "mammal")
@@ -245,39 +391,87 @@ def main():
             cls = "prehistoric"
         needs = s.get("needs", {}) or {}
         uses = needs.get("uses") or []
+        care = s.get("care") or {}
+        place = places.get(sid)
         e = {
             "id": sid, "n": s["displayName"], "sci": s.get("scientificName", ""), "fam": s.get("family", ""),
             "g": s["group"], "c": cls, "b": s.get("biome") or ("sea" if s.get("water") == "salt" else "fresh" if s.get("water") else ""),
             "r": s.get("region", ""), "st": STATUS.get(s.get("status", ""), "NE"), "stn": s.get("status") or "Not evaluated",
             "d": s.get("description", ""), "life": s.get("lifespan"), "lifen": s.get("lifespanNote") or "",
             "len": s.get("length"), "diet": DIET.get(diet_of(s), ""), "home": home_of(s),
-            "grp": needs.get("group") if isinstance(needs.get("group"), (int, float)) else None,
             "uses": [USES.get(u, u) for u in uses if isinstance(u, str)],
             "space": s.get("spacePerAnimal") or None, "app": s.get("appeal"),
-            "t": [s["tempMin"], s["tempMax"]] if "tempMin" in s and "tempMax" in s else None,
+            "t": [s["tempMin"], s["tempMax"]] if "tempMin" in s and "tempMax" in s and s["tempMax"] > s["tempMin"] else None,
+            "hum": round(s["needHumidity"] * 100) if s.get("needHumidity") else None,
+            "cov": round(s["needCover"] * 100) if s.get("needCover") else None, "bask": bool(s.get("needBasking")),
+            "ex": bool(s.get("exhibit")), "aq": bool(s.get("aquatic")),
             "water": s.get("water") or "", "esc": ESCAPE.get(s.get("escape") or "", ""),
-            "sp": SPECIAL.get(s.get("special") or "", ""), "lit": s.get("litter"),
-            "req": s.get("requires") or "", "ul": sorted(unlocks.get(sid, []), key=lambda i: by_id[i]["displayName"]),
-            "start": bool(s.get("starter")), "cr": s.get("unlockCost") or 0,
+            "sp": SPECIAL.get(s.get("special") or "", ""),
+            # The care sheet: company, nature, food, breeding and the keeper's note (an estimate where the sheet says so).
+            "cmp": company(s), "nat": care.get("nature") or "", "eats": care.get("eats") or [], "br": breeding(s),
+            "note": care.get("note") or "", "est": care.get("sure") == "estimate",
+            # Its place on the Tree of Life: its row and what it needs; a prehistoric animal's living relative.
+            "row": place[0] if place else None, "gate": place[1] if place else None,
+            "rel": s.get("requires") if place and place[1] == "r" else "",
+            "start": bool(s.get("starter")),
             "per": s.get("period") or "", "lived": rg.get("lived"),
             "map": bool(rg.get("map")), "z": zones, "co": continents_of(s, zones),
             "fl": bool(s.get("flies")), "f": forms,
         }
-        entries.append({k: v for k, v in e.items() if v not in (None, "", [], False) or k in ("id", "n")})
+        entries.append({k: v for k, v in e.items() if v not in (None, "", [], False) or k in ("id", "n", "row", "gate")})
 
     entries.sort(key=lambda e: (GROUP_ORDER.index(e["g"]) if e["g"] in GROUP_ORDER else 99, e["n"].lower()))
     data = {
-        "keeper": {"hm": round(keeper["h"] * keeper["mpp"], 4), "wm": round(keeper["w"] * keeper["mpp"], 4),
-                   "w": kim.width, "h": kim.height},
+        "keeper": keeper_data,
         "classes": [[c, label] for c, label, _ in CLASSES],
         "groups": GROUP_ORDER,
         "continents": [[k, label] for k, label, _ in CONTINENTS],
         "homes": [[k, v] for k, v in HOMES.items()],
+        "tree": tree_data,
         "species": entries,
     }
     with open(os.path.join(SITE, "animals", "data.json"), "w") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    write_cards(entries, out_img)
+    print("%d species, %d pictures%s; no pictures for: %s" % (
+        len(entries), sum(len(e["f"]) for e in entries), "" if shots else " (kept from before)", ", ".join(missing) or "none"))
 
+
+def draw(s, pics, shots, out_img):
+    """Cuts a species' card picture and the page picture of each form from the portraits; None where it has none."""
+    sid = s["id"]
+    if not pics:
+        return None
+    main_pic = next(p for p in pics if p["form"] == "" and p["label"] == "male")
+    main_im = Image.open(os.path.join(shots, main_pic["file"] + ".png")).convert("RGBA")
+    thumb = fit(main_im, 480, 360)
+    save_webp(thumb, os.path.join(out_img, sid + ".webp"), 82)
+    forms = []
+    for p in pics:
+        im = main_im if p is main_pic else Image.open(os.path.join(shots, p["file"] + ".png")).convert("RGBA")
+        if p is not main_pic and same_picture(im, main_im):
+            continue
+        big = fit(im, 960, 720)
+        save_webp(big, os.path.join(out_img, "big", p["file"] + ".webp"), 82)
+        label = p["label"]
+        if label.startswith("colour:"):
+            _, cid, cname = label.split(":", 2)
+            label = cname[0].upper() + cname[1:]
+            kind = "colour"
+        else:
+            kind = label
+            label = {"male": "Male", "female": "Female", "young": "Young"}[label]
+        forms.append({
+            "k": kind, "l": label, "f": p["file"], "w": big.width, "h": big.height,
+            # The picture's own height and width in metres, as the game draws the animal.
+            "hm": round(p["h"] * p["mpp"], 4), "wm": round(p["w"] * p["mpp"], 4),
+        })
+    if len(forms) > 1 and all(f["k"] != "female" for f in forms):
+        forms[0]["l"] = "Adult"
+    return forms
+
+
+def write_cards(entries, out_img):
     # The cards, written into the page so it reads without JavaScript.
     cards = []
     for e in entries:
@@ -296,8 +490,6 @@ def main():
     text = re.sub(r'data-total="\d+"', 'data-total="%d"' % len(entries), text)
     text = re.sub(r"<!-- total -->\d+<!-- /total -->", "<!-- total -->%d<!-- /total -->" % len(entries), text)
     open(page, "w").write(text)
-    print("%d species, %d pictures; no pictures for: %s" % (len(entries), sum(len(e["f"]) for e in entries),
-                                                             ", ".join(missing) or "none"))
 
 
 if __name__ == "__main__":

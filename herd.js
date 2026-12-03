@@ -1,5 +1,5 @@
-/* The Animals button and the way into the field guide.
-   The button's window shows one animal from the game at a time. Clicking a link marked data-herd sends a dust cloud
+/* The Animals buttons and the way into the field guide.
+   Each button's window shows one animal from the game at a time. Clicking a link marked data-herd sends a dust cloud
    across the page with a herd running behind it; the guide page (see the script in its head) opens with the herd
    still running, and the dust behind it uncovers the guide. With reduced motion, links just go. */
 (function () {
@@ -16,8 +16,10 @@
     ['giraffe', 1.632, 0.59], ['plains_zebra', 0.5591, 0.928], ['common_ostrich', 0.7519, 0.657], ['lion', 0.5072, 1.126],
     ['emperor_penguin', 0.3586, 0.35], ['meerkat', 0.1342, 0.445]
   ];
-  var BADGE = ['lion', 'giraffe', 'emperor_penguin', 'plains_zebra', 'tyrannosaurus_rex', 'meerkat', 'white_rhinoceros'];
-    var OUT = 640;          // ms from the click to leaving the page
+  // For the buttons' square windows: animals about as tall as they are long, so none shows as a sliver.
+  var BADGE = ['lion', 'giraffe', 'emperor_penguin', 'plains_zebra', 'western_lowland_gorilla', 'red_kangaroo', 'giant_panda',
+    'okapi', 'bald_eagle', 'koala', 'meerkat', 'bengal_tiger', 'american_bison', 'greater_flamingo', 'ring_tailed_lemur'];
+  var OUT = 640;         // ms from the click to leaving the page
   var OVERLAP = 0.08;     // each animal stands this share of its width into the next
 
   function pic(id) { return BASE + 'img/animals/' + id + '.webp'; }
@@ -147,8 +149,9 @@
   function badge(btn) {
     var img = btn.querySelector('.herdbtn__badge img');
     if (!img || still.matches) return;
-    var i = 0, busy = false;
-    setInterval(function () {
+    var i = Math.max(0, BADGE.indexOf(img.getAttribute('src').split('/').pop().replace('.webp', ''))), busy = false;
+    setTimeout(function () { setInterval(turn, 2600); }, Math.random() * 1300);
+    function turn() {
       if (document.hidden || busy || btn.matches(':hover')) return;
       busy = true;
       i = (i + 1) % BADGE.length;
@@ -164,7 +167,7 @@
           })
           .then(function () { busy = false; }, function () { busy = false; });
       });
-    }, 2600);
+    }
   }
 
   /* ---------- Wiring ---------- */
@@ -194,7 +197,7 @@
     document.querySelectorAll('.is-going').forEach(function (a) { a.classList.remove('is-going'); });
   });
 
-  document.querySelectorAll('.herdbtn').forEach(badge);
+  document.querySelectorAll('.herdbtn__badge').forEach(function (b) { badge(b.closest('a')); });
   if (root.classList.contains('herd-in')) arrive();
   if (document.querySelector('a[data-herd]')) {
     var later = window.requestIdleCallback || function (f) { setTimeout(f, 1500); };
