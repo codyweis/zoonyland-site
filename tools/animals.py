@@ -21,6 +21,7 @@ Needs Pillow (pip install pillow).
 import html
 import io
 import json
+import math
 import os
 import re
 import sys
@@ -28,7 +29,47 @@ import sys
 from PIL import Image, ImageChops
 
 SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# The game's scale (AnimalScale and Units in Sim/SimTypes.cs): a guest 1.7 m tall is half a tile, so a tile is 3.4 m
+# across. Its data counts tiles; what a player reads is in metres and square metres.
+METRES_PER_TILE = 1.7 / 0.5
 RANGE_COLOUR = (240, 168, 48)  # the game lights land in orange and sea in pale blue; on the site both are orange
+
+
+def drawn_tiles(metres):
+    """How long the game draws an animal of `metres`, in tiles (AnimalScale.Tiles): life size, the smallest over it."""
+    if metres <= 0:
+        return 0.0
+    drawn = metres
+    if metres < 0.5:
+        drawn = math.sqrt(max(metres, 0.15) * 0.5)
+    if metres < 0.15:
+        drawn *= (metres / 0.15) ** 0.2
+    return drawn / METRES_PER_TILE
+
+
+def room_tiles(s):
+    """
+    The room a species needs, in tiles, as the game sets it on loading (Husbandry.Complete): the data file's figure was set
+    for the animal at its data size; drawn to scale it is that much shorter and needs that share of the room, never under
+    half of it or under a tile. A tank's, an aquarium's and a colony's figure is the data file's.
+    """
+    space = s.get("spacePerAnimal") or 0
+    if not space or s.get("exhibit") or s.get("aquatic") or s.get("colony"):
+        return space
+    length, bulk = s.get("length") or 0, s.get("size") or 0
+    if length > 0 and bulk > 0:
+        share = max(0.5, min(1.0, drawn_tiles(length) / bulk))
+        space = max(1.0, round(space * share * 2) / 2)
+    return space
+
+
+def square_metres(tiles):
+    """A floor of `tiles` in square metres, as the game says it (Units.Area): "4.6", "58", "1,160"."""
+    m = tiles * METRES_PER_TILE * METRES_PER_TILE
+    if m < 9.95:
+        return ("%.1f" % m).rstrip("0").rstrip(".")
+    step = 1.0 if m < 999.5 else 10.0 ** (math.floor(math.log10(m)) - 2)
+    return "{:,.0f}".format(round(m / step) * step)
 
 
 def lit(rim):
@@ -416,7 +457,7 @@ def main():
             "d": s.get("description", ""), "life": s.get("lifespan"), "lifen": s.get("lifespanNote") or "",
             "len": s.get("length"), "diet": DIET.get(diet_of(s), ""), "home": home_of(s),
             "uses": [USES.get(u, u) for u in uses if isinstance(u, str)],
-            "space": s.get("spacePerAnimal") or None, "app": s.get("appeal"),
+            "space": square_metres(room_tiles(s)) if s.get("spacePerAnimal") else None, "app": s.get("appeal"),
             "t": [s["tempMin"], s["tempMax"]] if "tempMin" in s and "tempMax" in s and s["tempMax"] > s["tempMin"] else None,
             "hum": round(s["needHumidity"] * 100) if s.get("needHumidity") else None,
             "cov": round(s["needCover"] * 100) if s.get("needCover") else None, "bask": bool(s.get("needBasking")),
